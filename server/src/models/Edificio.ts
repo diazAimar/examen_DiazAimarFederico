@@ -1,7 +1,12 @@
-import { Collection, Entity, OneToMany, PrimaryKey, Property } from '@mikro-orm/core';
+import { Collection, Entity, Filter, OneToMany, PrimaryKey, Property } from '@mikro-orm/core';
 import { Dependencia } from './Dependencia';
 
 @Entity({ tableName: 'edificios' })
+@Filter({
+	name: 'softDelete',
+	cond: { deleted_at: null },
+	default: true,
+})
 export class Edificio {
 	@PrimaryKey()
 	id!: number;
