@@ -1,0 +1,34 @@
+import { Entity, ManyToOne, PrimaryKey, Property } from '@mikro-orm/core';
+import { Dependencia } from './Dependencia';
+
+@Entity({ tableName: 'empleados' })
+export class Empleado {
+	@PrimaryKey()
+	id!: number;
+
+	@Property({ unique: true })
+	dni!: number;
+
+	@Property({ unique: true })
+	legajo!: number;
+
+	@Property({})
+	nombre!: string;
+
+	@Property({})
+	apellido!: string;
+
+	/* Relaciones */
+	@ManyToOne()
+	dependencia?: Dependencia;
+
+	/* created_at, updated_at, deleted_at */
+	@Property()
+	created_at?: Date = new Date();
+
+	@Property({ onUpdate: () => new Date() })
+	updated_at?: Date = new Date();
+
+	@Property()
+	deleted_at?: Date = new Date();
+}

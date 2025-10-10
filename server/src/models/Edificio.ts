@@ -1,0 +1,34 @@
+import { Collection, Entity, OneToMany, PrimaryKey, Property } from '@mikro-orm/core';
+import { Dependencia } from './Dependencia';
+
+@Entity({ tableName: 'edificios' })
+export class Edificio {
+	@PrimaryKey()
+	id!: number;
+
+	@Property({ unique: true })
+	nombre!: number;
+
+	@Property()
+	calle!: string;
+
+	@Property()
+	numero!: number;
+
+	@Property()
+	piso!: string;
+
+	/* Relaciones */
+	@OneToMany(() => Dependencia, (dependencia) => dependencia.edificio)
+	dependencias = new Collection<Dependencia>(this);
+
+	/* created_at, updated_at, deleted_at */
+	@Property()
+	created_at?: Date = new Date();
+
+	@Property({ onUpdate: () => new Date() })
+	updated_at?: Date = new Date();
+
+	@Property()
+	deleted_at?: Date = new Date();
+}

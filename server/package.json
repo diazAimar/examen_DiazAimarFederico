@@ -1,0 +1,27 @@
+{
+	"name": "examen_daf",
+	"version": "1.0.0",
+	"description": "",
+	"main": "app.ts",
+	"scripts": {
+		"dev": "nodemon src/app.ts",
+		"build": "tsc",
+		"start": "node dist/app.js"
+	},
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@mikro-orm/cli": "^6.5.7",
+		"@mikro-orm/core": "^6.5.7",
+		"@mikro-orm/migrations": "^6.5.7",
+		"@mikro-orm/reflection": "^6.5.7",
+		"@mikro-orm/sqlite": "^6.5.7",
+		"express": "^5.1.0"
+	},
+	"devDependencies": {
+		"@types/express": "^5.0.3",
+		"nodemon": "^3.1.10",
+		"ts-node": "^10.9.2",
+		"typescript": "^5.9.3"
+	}
+}
