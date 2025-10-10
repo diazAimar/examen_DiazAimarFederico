@@ -1,17 +1,16 @@
 import { RequestContext } from '@mikro-orm/core';
-import e, { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { Empleado } from '../models/Empleado';
 import { sendResponse } from '../utils/sendResponse';
 import {
 	createEmpleadoSchema,
 	ICreateEmpleadoSchema,
-	idParamSchema,
-	IIdParamSchema,
 	IUpdateEmpleadoSchema,
 	updateEmpleadoSchema,
 } from '../schemas/empleado.schema';
 import { handleValidationErrors } from '../utils/handleValidationErrors';
 import { Dependencia } from '../models/Dependencia';
+import { idParamSchema, IIdParamSchema } from '../schemas/shared.schema';
 
 export class EmpleadoController {
 	get = async (req: Request, res: Response) => {

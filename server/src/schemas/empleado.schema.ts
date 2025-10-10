@@ -1,9 +1,5 @@
 import Joi from 'joi';
 
-export interface IIdParamSchema {
-	id: number;
-}
-
 export interface ICreateEmpleadoSchema {
 	dni: number;
 	legajo: number;
@@ -20,15 +16,6 @@ export interface IUpdateEmpleadoSchema {
 	apellido?: string;
 	dependencia_id?: number;
 }
-
-export const idParamSchema = Joi.object<IIdParamSchema>({
-	id: Joi.number().integer().positive().required().messages({
-		'number.base': 'El ID del empleado debe ser un numero entero positivo',
-		'number.empty': 'El ID del empleado es requerido',
-		'number.integer': 'El ID del empleado debe ser un numero entero positivo',
-		'number.positive': 'El ID del empleado debe ser un numero entero positivo',
-	}),
-});
 
 export const createEmpleadoSchema = Joi.object<ICreateEmpleadoSchema>({
 	dni: Joi.number().min(100000).max(99999999).required().messages({
