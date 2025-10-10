@@ -132,6 +132,7 @@ export class EmpleadoController {
 
 			const empleadoPorDNIoLegajo = await em.findOne(Empleado, {
 				$or: [{ dni }, { legajo }],
+				id: { $ne: value.id },
 			});
 
 			if (empleadoPorDNIoLegajo !== null) {

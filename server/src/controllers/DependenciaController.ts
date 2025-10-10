@@ -136,6 +136,7 @@ export class DependenciaController {
 
 			const dependenciaByNumDeOficina = await em.findOne(Dependencia, {
 				$or: [{ nombre }, { numero_de_oficina }],
+				id: { $ne: value.id },
 			});
 
 			if (dependenciaByNumDeOficina !== null) {
