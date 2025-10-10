@@ -8,6 +8,8 @@ const port = 8000;
 
 const bootstrap = async () => {
 	const app = express();
+	app.use(express.json());
+	app.use(express.urlencoded({ extended: true }));
 
 	const orm = await MikroORM.init(config);
 
