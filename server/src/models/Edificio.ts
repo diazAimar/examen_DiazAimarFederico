@@ -7,7 +7,7 @@ export class Edificio {
 	id!: number;
 
 	@Property({ unique: true })
-	nombre!: number;
+	nombre!: string;
 
 	@Property()
 	calle!: string;
