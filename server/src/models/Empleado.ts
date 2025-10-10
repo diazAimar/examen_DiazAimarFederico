@@ -1,5 +1,14 @@
-import { Entity, Filter, ManyToOne, PrimaryKey, Property } from '@mikro-orm/core';
+import {
+	Collection,
+	Entity,
+	Filter,
+	ManyToOne,
+	OneToMany,
+	PrimaryKey,
+	Property,
+} from '@mikro-orm/core';
 import { Dependencia } from './Dependencia';
+import { HistorialTraslado } from './HistorialTraslado';
 
 @Entity({ tableName: 'empleados' })
 @Filter({
@@ -26,6 +35,9 @@ export class Empleado {
 	/* Relaciones */
 	@ManyToOne()
 	dependencia?: Dependencia;
+
+	@OneToMany(() => HistorialTraslado, (historial) => historial.empleado)
+	historialTraslados = new Collection<HistorialTraslado>(this);
 
 	/* created_at, updated_at, deleted_at */
 	@Property()
