@@ -1,0 +1,299 @@
+import { RequestContext } from '@mikro-orm/core';
+import { Request, Response } from 'express';
+import { Dependencia } from '../models/Dependencia';
+import { sendResponse } from '../utils/sendResponse';
+import { idParamSchema, IIdParamSchema } from '../schemas/shared.schema';
+import { handleValidationErrors } from '../utils/handleValidationErrors';
+import {
+	asociarDependenciaSchema,
+	createDependenciaSchema,
+	IAsociarDependenciaSchema,
+	ICreateDependenciaSchema,
+	IUpdateDependenciaSchema,
+	updateDependenciaSchema,
+} from '../schemas/dependencia.schema';
+import { Edificio } from '../models/Edificio';
+
+export class DependenciaController {
+	get = async (req: Request, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+			const dependencias = await em.findAll(Dependencia);
+			return sendResponse({ res: res, data: dependencias });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al obtener la lista de dependencias. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	getById = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id } = req.params;
+
+			const { error, value } = await idParamSchema.validate({
+				id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id: req.params.id },
+				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
+			);
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+			return sendResponse({ res: res, data: dependencia });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al obtener la dependencia. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	post = async (req: Request<{}, {}, ICreateDependenciaSchema>, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { nombre, numero_de_oficina } = req.body;
+
+			const { error, value } = await createDependenciaSchema.validate({
+				nombre,
+				numero_de_oficina,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependenciaByNumDeOficina = await em.findOne(Dependencia, {
+				$or: [{ nombre }, { numero_de_oficina }],
+			});
+
+			if (dependenciaByNumDeOficina !== null) {
+				return sendResponse({
+					res: res,
+					error: 'Ya existe una dependencia con ese nombre o número de oficina',
+					status: 409,
+				});
+			}
+
+			const dependenciaNueva = await em.create(Dependencia, {
+				nombre: value.nombre,
+				numero_de_oficina: value.numero_de_oficina,
+				edificio: null,
+			});
+
+			await em.persistAndFlush(dependenciaNueva);
+
+			return sendResponse({ res: res, data: dependenciaNueva });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al crear la dependencia. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	patch = async (req: Request<{}, {}, IUpdateDependenciaSchema>, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id, nombre, numero_de_oficina, edificio_id } = req.body;
+
+			const { error, value } = await updateDependenciaSchema.validate({
+				id,
+				nombre,
+				numero_de_oficina,
+				edificio_id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id: value.id },
+				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
+			);
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+
+			const dependenciaByNumDeOficina = await em.findOne(Dependencia, {
+				$or: [{ nombre }, { numero_de_oficina }],
+			});
+
+			if (dependenciaByNumDeOficina !== null) {
+				return sendResponse({
+					res: res,
+					error: 'Ya existe una dependencia con ese nombre o número de oficina',
+					status: 409,
+				});
+			}
+
+			const edificio = await em.findOne(Edificio, { id: value.edificio_id });
+
+			if (value.edificio_id && edificio === null) {
+				return sendResponse({ res: res, error: 'No existe el edificio seleccionado' });
+			}
+
+			em.assign(dependencia, {
+				nombre: value.nombre ?? dependencia.nombre,
+				numero_de_oficina: value.numero_de_oficina ?? dependencia.numero_de_oficina,
+				edificio: edificio,
+			});
+
+			await em.flush();
+
+			return sendResponse({ res: res, data: dependencia });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al actualizar la dependencia. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	delete = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id } = req.params;
+
+			const { error, value } = await idParamSchema.validate({
+				id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependencia = await em.findOne(Dependencia, { id: value.id });
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+
+			dependencia.deleted_at = new Date();
+
+			await em.flush();
+
+			return sendResponse({ res: res, data: 'Dependencia eliminada con exito' });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al eliminar la dependencia. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	reactivar = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id } = req.params;
+
+			const { error, value } = await idParamSchema.validate({
+				id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id: value.id },
+				{ filters: { softDelete: false } }
+			);
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+
+			dependencia.deleted_at = null;
+
+			await em.flush();
+
+			return sendResponse({ res: res, data: 'Dependencia reactivado con exito' });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	asociarEdificio = async (
+		req: Request<IIdParamSchema, {}, IAsociarDependenciaSchema>,
+		res: Response
+	) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id } = req.params;
+
+			const { edificio_id } = req.body;
+
+			const { error, value } = await asociarDependenciaSchema.validate({
+				edificio_id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id },
+				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
+			);
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+
+			const edificio = await em.findOne(
+				Edificio,
+				{ id: value.edificio_id },
+				{ populate: ['dependencias'] }
+			);
+
+			if (edificio === null) {
+				return sendResponse({ res: res, error: 'No existe el edificio seleccionado' });
+			}
+
+			em.assign(dependencia, {
+				edificio: edificio,
+			});
+
+			await em.flush();
+
+			return sendResponse({ res: res, data: dependencia });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+}

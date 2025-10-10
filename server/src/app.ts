@@ -3,6 +3,7 @@ import { MikroORM } from '@mikro-orm/sqlite';
 import express from 'express';
 import config from './mikro-orm.config';
 import empleadoRouter from './routes/empleado';
+import dependenciaRouter from './routes/dependencia';
 
 const bootstrap = async () => {
 	const app = express();
@@ -18,6 +19,7 @@ const bootstrap = async () => {
 	});
 
 	app.use('/api/empleados/', empleadoRouter);
+	app.use('/api/dependencias/', dependenciaRouter);
 
 	app.listen(port, () => {
 		console.log('App levantada en puerto 8000');
