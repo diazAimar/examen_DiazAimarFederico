@@ -16,7 +16,8 @@
 		"@mikro-orm/migrations": "^6.5.7",
 		"@mikro-orm/reflection": "^6.5.7",
 		"@mikro-orm/sqlite": "^6.5.7",
-		"express": "^5.1.0"
+		"express": "^5.1.0",
+		"joi": "^18.0.1"
 	},
 	"devDependencies": {
 		"@types/express": "^5.0.3",
