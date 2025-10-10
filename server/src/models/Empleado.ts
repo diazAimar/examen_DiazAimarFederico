@@ -29,6 +29,6 @@ export class Empleado {
 	@Property({ onUpdate: () => new Date() })
 	updated_at?: Date = new Date();
 
-	@Property()
-	deleted_at?: Date = new Date();
+	@Property({ nullable: true })
+	deleted_at?: Date;
 }
