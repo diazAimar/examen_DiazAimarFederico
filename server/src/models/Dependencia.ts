@@ -22,14 +22,14 @@ export class Dependencia {
 	id!: number;
 
 	@Property({ unique: true })
-	nombre!: number;
+	nombre!: string;
 
 	@Property({ unique: true })
 	numero_de_oficina!: number;
 
 	/* Relaciones */
 	@ManyToOne({ nullable: true })
-	edificio!: Edificio;
+	edificio?: Edificio;
 
 	@OneToMany(() => Empleado, (empleado) => empleado.dependencia, { nullable: true })
 	empleados = new Collection<Empleado>(this);
