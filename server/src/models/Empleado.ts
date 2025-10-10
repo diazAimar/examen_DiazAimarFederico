@@ -35,5 +35,5 @@ export class Empleado {
 	updated_at?: Date = new Date();
 
 	@Property({ nullable: true })
-	deleted_at?: Date;
+	deleted_at?: Date | null;
 }
