@@ -10,5 +10,6 @@ empleadoRouter.post('/', empleadoController.post);
 empleadoRouter.patch('/', empleadoController.patch);
 empleadoRouter.delete('/:id', empleadoController.delete);
 empleadoRouter.patch('/reactivar/:id', empleadoController.reactivar);
+empleadoRouter.patch('/:id/asociar_dependencia/', empleadoController.asociarDependencia);
 
 export default empleadoRouter;

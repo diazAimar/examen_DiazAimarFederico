@@ -17,6 +17,10 @@ export interface IUpdateEmpleadoSchema {
 	dependencia_id?: number;
 }
 
+export interface IAsociarDependenciaSchema {
+	dependencia_id: number;
+}
+
 export const createEmpleadoSchema = Joi.object<ICreateEmpleadoSchema>({
 	dni: Joi.number().min(100000).max(99999999).required().messages({
 		'number.base': 'El DNI del empleado debe ser un numero entero positivo (sin puntos)',
@@ -70,5 +74,12 @@ export const updateEmpleadoSchema = Joi.object<IUpdateEmpleadoSchema>({
 		'number.base': 'El ID de la dependencia debe ser un número',
 		'number.integer': 'El ID de la dependencia debe ser un número entero',
 		'number.positive': 'El ID de la dependencia debe ser positivo',
+	}),
+});
+
+export const asociarDependenciaSchema = Joi.object<IAsociarDependenciaSchema>({
+	dependencia_id: Joi.number().required().messages({
+		'number.base': 'El id de la dependencia debe ser un numero entero positivo',
+		'number.empty': 'El id de la dependencia es requerido',
 	}),
 });

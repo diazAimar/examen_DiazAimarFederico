@@ -1,9 +1,11 @@
 import { RequestContext } from '@mikro-orm/core';
-import { Request, Response } from 'express';
+import { Request, response, Response } from 'express';
 import { Empleado } from '../models/Empleado';
 import { sendResponse } from '../utils/sendResponse';
 import {
+	asociarDependenciaSchema,
 	createEmpleadoSchema,
+	IAsociarDependenciaSchema,
 	ICreateEmpleadoSchema,
 	IUpdateEmpleadoSchema,
 	updateEmpleadoSchema,
@@ -11,6 +13,7 @@ import {
 import { handleValidationErrors } from '../utils/handleValidationErrors';
 import { Dependencia } from '../models/Dependencia';
 import { idParamSchema, IIdParamSchema } from '../schemas/shared.schema';
+import { HistorialTraslado } from '../models/HistorialTraslado';
 
 export class EmpleadoController {
 	get = async (req: Request, res: Response) => {
@@ -246,6 +249,95 @@ export class EmpleadoController {
 			return sendResponse({
 				res: res,
 				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	asociarDependencia = async (
+		req: Request<IIdParamSchema, {}, IAsociarDependenciaSchema>,
+		res: Response
+	) => {
+		try {
+			const em = RequestContext.getEntityManager()!;
+
+			const { id } = req.params;
+
+			const { dependencia_id } = req.body;
+
+			const { error, value } = await asociarDependenciaSchema.validate({
+				dependencia_id,
+			});
+
+			if (error) {
+				return handleValidationErrors(res, error);
+			}
+
+			const empleado = await em.findOne(
+				Empleado,
+				{ id: id },
+				{
+					populate: [
+						'dependencia.edificio',
+						'historialTraslados.dependencia_origen.edificio',
+						'historialTraslados.dependencia_destino.edificio',
+					],
+				}
+			);
+
+			if (empleado === null) {
+				return sendResponse({
+					res: res,
+					error: 'No existe el empleado seleccionado',
+					status: 404,
+				});
+			}
+
+			const dependenciaDestino = await em.findOne(
+				Dependencia,
+				{ id: value.dependencia_id },
+				{ populate: ['edificio'] }
+			);
+
+			if (dependenciaDestino === null) {
+				return sendResponse({
+					res: res,
+					error: 'No existe la dependencia de destino seleccionada',
+					status: 404,
+				});
+			}
+
+			const dependenciaOrigen = await em.findOne(Dependencia, { id: empleado.dependencia?.id });
+
+			let nuevoTraslado = null;
+			/* Si tiene una dependencia origen, significa que se está moviendo al empleado, por lo tanto creo un historial traslado */
+			if (dependenciaOrigen !== null) {
+				if (dependenciaDestino.id === dependenciaOrigen.id) {
+					return sendResponse({
+						res: res,
+						error: 'No se puede mover a un empleado a la misma dependencia',
+						status: 400,
+					});
+				} else {
+					nuevoTraslado = await em.create(HistorialTraslado, {
+						empleado: empleado,
+						dependencia_destino: dependenciaDestino,
+						dependencia_origen: dependenciaOrigen,
+					});
+				}
+			}
+
+			em.assign(empleado, {
+				dependencia: dependenciaDestino,
+			});
+
+			await em.persistAndFlush(nuevoTraslado ? [empleado, nuevoTraslado] : [empleado]);
+
+			return sendResponse({ res: res, data: empleado });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
 		}
