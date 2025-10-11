@@ -41,7 +41,17 @@ export class EmpleadoController {
 				return handleValidationErrors(res, error);
 			}
 
-			const empleado = await em.findOne(Empleado, { id: req.params.id });
+			const empleado = await em.findOne(
+				Empleado,
+				{ id: req.params.id },
+				{
+					populate: [
+						'dependencia.edificio',
+						'historialTraslados.dependencia_origen.edificio',
+						'historialTraslados.dependencia_destino.edificio',
+					],
+				}
+			);
 			if (empleado === null) {
 				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
 			}
