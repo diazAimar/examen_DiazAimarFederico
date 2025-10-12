@@ -9,7 +9,7 @@ import {
 	UserIcon,
 	UsersIcon,
 } from '@phosphor-icons/react';
-import { AppShell, NavLink, Group, Burger, Text, Divider, Stack } from '@mantine/core';
+import { AppShell, NavLink, Group, Burger, Divider, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 
 type MenuItems =
@@ -26,10 +26,8 @@ type MenuItems =
 	  };
 
 export const MainLayout = () => {
-	const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
 	const location = useLocation();
-	const navigate = useNavigate();
-	const [opened, { toggle }] = useDisclosure();
+	const [opened, { toggle, close }] = useDisclosure();
 
 	const menuItems: MenuItems[] = [
 		{
@@ -105,6 +103,7 @@ export const MainLayout = () => {
 									leftSection={item.icon}
 									key={item.key}
 									active={item.key === location.pathname}
+									onClick={() => close()}
 								/>
 							);
 						} else {
