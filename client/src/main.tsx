@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import AppRouter from './router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@mantine/core/styles.css';
+import 'mantine-datatable/styles.layer.css';
 import classes from './main.module.css';
 import { Button, createTheme, MantineProvider } from '@mantine/core';
 
