@@ -1,0 +1,15 @@
+* {
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+}
+
+.layout {
+	min-height: 100dvh;
+	background-color: #e6f4ff;
+}
+
+.content {
+	max-width: 1280px;
+	margin: 0 auto;
+}
