@@ -1,20 +1,20 @@
 import { Response } from 'express';
 
-interface SendResponseOptions {
+interface SendResponseOptions<T> {
 	res: Response;
-	data?: any;
+	data?: T | null;
 	error?: string | null;
-	validationErrors?: Array<any> | null;
+	validationErrors?: { key: string; message: string }[] | null;
 	status?: number;
 }
 
-export const sendResponse = ({
+export const sendResponse = <T>({
 	res,
 	data = null,
 	error = null,
 	validationErrors = null,
 	status = 200,
-}: SendResponseOptions) => {
+}: SendResponseOptions<T>) => {
 	return res.status(status).json({
 		data,
 		error,
