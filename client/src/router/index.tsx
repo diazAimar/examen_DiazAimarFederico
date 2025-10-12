@@ -1,10 +1,19 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { HomePage } from '../features/home/pages/HomePage/HomePage';
+import { MainLayout } from '../components/MainLayout/MainLayout';
 
 const AppRouter = () => {
 	return (
 		<BrowserRouter>
 			<Routes>
-				<Route path='/' element={'Homepage'} />
+				<Route element={<MainLayout />}>
+					<Route path='/' element={<HomePage />} />
+					<Route path='/empleados' element={'empleados'} />
+					<Route path='/dependencias' element={'dependencias'} />
+					<Route path='/edificios' element={'edificios'} />
+					<Route path='/lista-de-empleados' element={'lista-de-empleados'} />
+					<Route path='/historial-de-traslados' element={'historial-de-traslados'} />
+				</Route>
 			</Routes>
 		</BrowserRouter>
 	);
