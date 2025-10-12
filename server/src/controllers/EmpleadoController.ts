@@ -68,7 +68,8 @@ export class EmpleadoController {
 						'historialTraslados.dependencia_origen.edificio',
 						'historialTraslados.dependencia_destino.edificio',
 					],
-				}
+					filters: { softDelete: false },
+					}
 			);
 			if (empleado === null) {
 				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
