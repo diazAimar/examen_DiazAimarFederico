@@ -19,7 +19,22 @@ export class EmpleadoController {
 	get = async (req: Request, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
-			const empleados = await em.findAll(Empleado);
+			const empleados = await em.find(
+				Empleado,
+				{},
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
 			return sendResponse({ res: res, data: empleados });
 		} catch (error) {
 			return sendResponse({
