@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
-import { Layout, Menu, Typography } from 'antd';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import classes from './MainLayout.module.css';
 import {
 	ArchiveIcon,
@@ -10,10 +9,8 @@ import {
 	UserIcon,
 	UsersIcon,
 } from '@phosphor-icons/react';
-
-const { Header, Sider, Content } = Layout;
-
-const { Title } = Typography;
+import { AppShell, NavLink, Group, Burger, Text, Divider, Stack } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 
 type MenuItems =
 	| {
@@ -32,6 +29,7 @@ export const MainLayout = () => {
 	const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
 	const location = useLocation();
 	const navigate = useNavigate();
+	const [opened, { toggle }] = useDisclosure();
 
 	const menuItems: MenuItems[] = [
 		{
@@ -83,31 +81,41 @@ export const MainLayout = () => {
 	];
 
 	return (
-		<Layout className={classes.layout}>
-			<Header className={classes.header}>
-				<Title level={1} className={classes.title}>Examen Diaz Aimar Federico</Title>
-			</Header>
-
-			<Layout className={classes.main}>
-				<Sider
-					className={classes.sider}
-					collapsible
-					collapsed={isCollapsed}
-					onCollapse={(value) => setIsCollapsed(value)}
-					collapsedWidth={51.5}
-				>
-					<Menu
-						className={classes.menu}
-						selectedKeys={[location.pathname]}
-						items={menuItems}
-						onClick={({ key }) => navigate(key)}
-					/>
-				</Sider>
-
-				<Content className={classes.content}>
-					<Outlet />
-				</Content>
-			</Layout>
-		</Layout>
+		<AppShell
+			header={{ height: 60 }}
+			navbar={{ width: 300, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+			padding='md'
+		>
+			<AppShell.Header>
+				<Group h='100%' px='md'>
+					<Burger opened={opened} onClick={toggle} hiddenFrom='sm' size='sm' />
+					Examen Diaz Aimar Federico
+				</Group>
+			</AppShell.Header>
+			<AppShell.Navbar p='md'>
+				<Stack gap={8}>
+					{menuItems.map((item) => {
+						if (item.type === 'item') {
+							return (
+								<NavLink
+									className={classes.navLink}
+									component={Link}
+									to={item.to}
+									label={item.label}
+									leftSection={item.icon}
+									key={item.key}
+									active={item.key === location.pathname}
+								/>
+							);
+						} else {
+							return <Divider my='md' key='divider' />;
+						}
+					})}
+				</Stack>
+			</AppShell.Navbar>
+			<AppShell.Main>
+				<Outlet />
+			</AppShell.Main>
+		</AppShell>
 	);
 };
