@@ -25,7 +25,7 @@ export const theme = createTheme({
 	headings: { fontFamily: 'Gontserrat, sans-serif' },
 	fontFamily: 'Hind, sans-serif',
 	autoContrast: true,
-	defaultRadius: 'md',
+	defaultRadius: 'sm',
 	components: {
 		Button: Button.extend({
 			styles: {
