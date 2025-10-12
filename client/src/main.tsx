@@ -27,10 +27,6 @@ export const theme = createTheme({
 	defaultRadius: 'md',
 	components: {
 		Button: Button.extend({
-			defaultProps: {
-				color: 'teal.7',
-				variant: 'filled',
-			},
 			styles: {
 				root: {
 					fontWeight: 500,
