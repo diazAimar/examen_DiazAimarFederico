@@ -98,6 +98,7 @@ export const MainLayout = () => {
 								<NavLink
 									className={classes.navLink}
 									component={Link}
+									variant='filled'
 									to={item.to}
 									label={item.label}
 									leftSection={item.icon}
