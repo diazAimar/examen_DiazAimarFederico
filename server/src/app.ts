@@ -1,6 +1,7 @@
 import { RequestContext } from '@mikro-orm/core';
 import { MikroORM } from '@mikro-orm/sqlite';
 import express from 'express';
+import cors from 'cors';
 import config from './mikro-orm.config';
 import empleadoRouter from './routes/empleado';
 import dependenciaRouter from './routes/dependencia';
@@ -12,6 +13,11 @@ const bootstrap = async () => {
 
 	app.use(express.json());
 	app.use(express.urlencoded({ extended: true }));
+	app.use(
+		cors({
+			origin: 'http://localhost:5173',
+		})
+	);
 
 	const orm = await MikroORM.init(config);
 
