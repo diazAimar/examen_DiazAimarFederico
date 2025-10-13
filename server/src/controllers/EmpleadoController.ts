@@ -105,15 +105,27 @@ export class EmpleadoController {
 				return handleValidationErrors(res, error);
 			}
 
-			const empleadoPorDNIoLegajo = await em.findOne(Empleado, {
-				$or: [{ dni }, { legajo }],
-			});
+			const empleadoByDNI = await em.findOne(Empleado, { dni }, { filters: { softDelete: false } });
 
-			if (empleadoPorDNIoLegajo !== null) {
+			if (empleadoByDNI !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe un empleado con ese DNI o legajo',
-					status: 409,
+					validationErrors: [{ key: 'dni', message: 'Ya existe un empleado con ese DNI' }],
+					status: 422,
+				});
+			}
+
+			const empleadoByLegajo = await em.findOne(
+				Empleado,
+				{ legajo },
+				{ filters: { softDelete: false } }
+			);
+
+			if (empleadoByLegajo) {
+				return sendResponse({
+					res: res,
+					validationErrors: [{ key: 'legajo', message: 'Ya existe un empleado con ese legajo' }],
+					status: 422,
 				});
 			}
 
