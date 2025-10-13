@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
 import { useNavigate } from 'react-router';
 import { GET_EMPLEADO_BY_ID_QUERY_KEY, GET_EMPLEADOS_QUERY_KEY } from '../utils/consts';
@@ -6,6 +6,9 @@ import type { ApiResponse } from '../interfaces/api-response';
 import type { EmpleadoListDTO } from '../interfaces/empleados/get-empleados';
 import type { AxiosError } from 'axios';
 import type { EmpleadoDetailDTO } from '../interfaces/empleados/get-empleado-by-id';
+import type { ICreateEmpleadoSchema } from '../schemas/create-empleado';
+import { modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
 
 const empleadoApi = {
 	get: async () => {
@@ -18,6 +21,12 @@ const empleadoApi = {
 			`/empleados/${id}`
 		);
 		return response.data.data ?? null;
+	},
+	post: async (submittedData: ICreateEmpleadoSchema) => {
+		return await axiosInstance.post<ApiResponse<EmpleadoListDTO | null>>(
+			'/empleados/',
+			submittedData
+		);
 	},
 };
 
@@ -43,8 +52,29 @@ export const useEmpleado = () => {
 		});
 	};
 
+	const useCreateEmpleadoMutation = () => {
+		return useMutation({
+			mutationFn: empleadoApi.post,
+			onSuccess: (response) => {
+				const newEmpleado = response.data.data;
+				if (!newEmpleado) return;
+				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) =>
+					oldData ? [...oldData, newEmpleado] : [newEmpleado]
+				);
+				notifications.show({
+					message: `Empleado ${newEmpleado.nombre} ${newEmpleado.apellido} agregado correctamente`,
+				});
+				modals.close('form-create-empleado');
+			},
+			onError: (error: AxiosError<ApiResponse<string>>) => {
+				console.log(error);
+			},
+		});
+	};
+
 	return {
 		useGetEmpleadosQuery,
 		useGetEmpleadoByIdQuery,
+		useCreateEmpleadoMutation,
 	};
 };
