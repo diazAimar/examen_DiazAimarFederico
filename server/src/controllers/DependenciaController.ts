@@ -18,7 +18,14 @@ export class DependenciaController {
 	get = async (req: Request, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
-			const dependencias = await em.findAll(Dependencia);
+			const dependencias = await em.find(
+				Dependencia,
+				{},
+				{
+					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+					filters: { softDelete: false },
+				}
+			);
 			return sendResponse({ res: res, data: dependencias });
 		} catch (error) {
 			return sendResponse({
