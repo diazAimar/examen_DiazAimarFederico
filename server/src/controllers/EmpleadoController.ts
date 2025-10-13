@@ -90,13 +90,16 @@ export class EmpleadoController {
 
 			const { dni, legajo, nombre, apellido, dependencia_id } = req.body;
 
-			const { error, value } = await createEmpleadoSchema.validate({
+			const { error, value } = await createEmpleadoSchema.validate(
+				{
 				dni,
 				legajo,
 				nombre,
 				apellido,
 				dependencia_id,
-			});
+				},
+				{ abortEarly: false }
+			);
 
 			if (error) {
 				return handleValidationErrors(res, error);
