@@ -1,0 +1,66 @@
+import { DataTable } from 'mantine-datatable';
+import { ActionIcon, Flex, Tooltip } from '@mantine/core';
+import { EyeIcon, PencilIcon, TrashIcon } from '@phosphor-icons/react';
+import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
+import { modals } from '@mantine/modals';
+import { ModalEmpleado } from '../ModalEmpleado/ModalEmpleado';
+
+interface EmpleadoTableProps {
+	data: EmpleadoListDTO[];
+}
+
+export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
+	const openEmpleadoModal = (empleado: EmpleadoListDTO) =>
+		modals.open({
+			title: `Información de ${empleado.nombre} ${empleado.apellido}`,
+			children: <ModalEmpleado empleado={empleado} />,
+			size: 'xl',
+		});
+
+	return (
+		<DataTable
+			records={data}
+			noRecordsText='No se encontraron empleados'
+			withTableBorder
+			borderRadius='sm'
+			minHeight={150}
+			scrollAreaProps={{ type: 'always' }}
+			columns={[
+				{ accessor: 'id', hidden: true },
+				{ accessor: 'nombre' },
+				{ accessor: 'apellido' },
+				{ accessor: 'dni', title: 'DNI' },
+				{ accessor: 'legajo' },
+				{ accessor: 'dependencia.nombre', title: 'Dependencia' },
+				{
+					accessor: 'created_at',
+					title: 'Alta',
+					render: (empleado) => new Date(empleado.created_at).toLocaleDateString(),
+				},
+				{
+					accessor: 'deleted_at',
+					title: 'Baja',
+					render: (empleado) =>
+						empleado.deleted_at ? new Date(empleado.deleted_at).toLocaleDateString() : '',
+				},
+				{
+					accessor: 'acciones',
+					render: (empleado) => (
+						<Flex gap={8}>
+							<Tooltip label='Ver empleado completo' withArrow position='top-start'>
+								<ActionIcon variant='filled' onClick={() => openEmpleadoModal(empleado)}>
+									<EyeIcon size='1.2rem' />
+								</ActionIcon>
+							</Tooltip>
+						</Flex>
+					),
+				},
+			]}
+			rowBackgroundColor={({ deleted_at }) => {
+				if (deleted_at !== null) {
+					return { dark: '#232b25', light: '#2f2f2f' };
+				}
+			}}
+		/>
+	);
+};
