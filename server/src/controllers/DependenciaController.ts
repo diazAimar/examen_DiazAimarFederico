@@ -23,7 +23,7 @@ export class DependenciaController {
 				{},
 				{
 					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
-					filters: { softDelete: false },
+					// filters: { softDelete: false },
 				}
 			);
 			return sendResponse({ res: res, data: dependencias });
