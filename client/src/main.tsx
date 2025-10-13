@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import AppRouter from './router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@mantine/core/styles.css';
+import '@mantine/notifications/styles.css';
 import 'mantine-datatable/styles.layer.css';
 import classes from './main.module.css';
 import { Button, createTheme, MantineProvider } from '@mantine/core';
+import { Notifications } from '@mantine/notifications';
 
 const queryClient = new QueryClient({
 	defaultOptions: {
@@ -67,6 +69,7 @@ createRoot(document.getElementById('root')!).render(
 	<StrictMode>
 		<QueryClientProvider client={queryClient}>
 			<MantineProvider defaultColorScheme='auto' theme={theme}>
+				<Notifications />
 				<AppRouter />
 			</MantineProvider>
 		</QueryClientProvider>
