@@ -69,7 +69,7 @@ export class EmpleadoController {
 						'historialTraslados.dependencia_destino.edificio',
 					],
 					filters: { softDelete: false },
-					}
+				}
 			);
 			if (empleado === null) {
 				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
@@ -92,11 +92,11 @@ export class EmpleadoController {
 
 			const { error, value } = await createEmpleadoSchema.validate(
 				{
-				dni,
-				legajo,
-				nombre,
-				apellido,
-				dependencia_id,
+					dni,
+					legajo,
+					nombre,
+					apellido,
+					dependencia_id,
 				},
 				{ abortEarly: false }
 			);
@@ -139,7 +139,24 @@ export class EmpleadoController {
 
 			await em.persistAndFlush(empleadoNuevo);
 
-			return sendResponse({ res: res, data: empleadoNuevo });
+			const empleadoFormateado = await em.findOne(
+				Empleado,
+				{ id: empleadoNuevo.id },
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: empleadoFormateado });
 		} catch (error) {
 			return sendResponse({
 				res: res,
@@ -156,12 +173,12 @@ export class EmpleadoController {
 			const { id, dni, legajo, nombre, apellido, dependencia_id } = req.body;
 
 			const { error, value } = await updateEmpleadoSchema.validate({
-				id,
-				dni,
-				legajo,
-				nombre,
-				apellido,
-				dependencia_id,
+					id,
+					dni,
+					legajo,
+					nombre,
+					apellido,
+					dependencia_id,
 			});
 
 			if (error) {
