@@ -283,7 +283,7 @@ export class EmpleadoController {
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: 'Empleado eliminado con exito' });
+			return sendResponse({ res: res, data: empleado });
 		} catch (error) {
 			return sendResponse({
 				res: res,
