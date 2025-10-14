@@ -1,7 +1,7 @@
 import { useEmpleado } from '../../../../hooks/useEmpleado';
 import { UserPlusIcon } from '@phosphor-icons/react';
 import { EmpleadosTable } from '../../components/EmpleadosTable/EmpleadosTable';
-import { Button, Center, Flex, Loader, Title } from '@mantine/core';
+import { Box, Button, Center, Divider, Flex, Loader, Stack, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { FormCreateEmpleado } from '../../forms/FormCreateEmpleado/FormCreateEmpleado';
 
@@ -25,8 +25,11 @@ export const EmpleadosPage = () => {
 		);
 	}
 
+	const empleadosActivos = (data || []).filter((empleado) => empleado.deleted_at === null);
+	const empleadosBaja = (data || []).filter((empleado) => empleado.deleted_at !== null);
+
 	return (
-		<Flex gap={16} direction='column' align='flex-start'>
+		<Stack gap={16} align='flex-start'>
 			<Title order={2} style={{ marginBottom: 0 }}>
 				Empleados
 			</Title>
@@ -36,9 +39,19 @@ export const EmpleadosPage = () => {
 			>
 				Agregar empleado
 			</Button>
-			<div style={{ width: '100%' }}>
-				<EmpleadosTable data={data || []} />
-			</div>
-		</Flex>
+
+			<Stack gap={8} w={'100%'}>
+				<Title order={4}>Empleados Activos</Title>
+				<div style={{ width: '100%' }}>
+					<EmpleadosTable data={empleadosActivos} />
+				</div>
+			</Stack>
+			<Stack gap={8} w={'100%'}>
+				<Title order={4}>Empleados Dados de Baja</Title>
+				<div style={{ width: '100%' }}>
+					<EmpleadosTable data={empleadosBaja} />
+				</div>
+			</Stack>
+		</Stack>
 	);
 };

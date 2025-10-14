@@ -1,12 +1,18 @@
 import { DataTable } from 'mantine-datatable';
 import { ActionIcon, Flex, Tooltip } from '@mantine/core';
-import { EyeIcon, PencilIcon, SwapIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+	ArrowCounterClockwiseIcon,
+	EyeIcon,
+	PencilIcon,
+	SwapIcon,
+	TrashIcon,
+} from '@phosphor-icons/react';
 import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { modals } from '@mantine/modals';
 import { ModalEmpleado } from '../ModalEmpleado/ModalEmpleado';
 import { FormUpdateEmpleado } from '../../forms/FormUpdateEmpleado/FormUpdateEmpleado';
 import { FormAsociarDependencia } from '../../forms/FormAsociarDependencia/FormAsociarDependencia';
-import { DarDeBajaEmpleado } from '../DarDeBajaEmpleado/DarDeBajaEmpleado';
+import { ToggleAltaBaja } from '../ToggleAltaBaja/ToggleAltaBaja';
 
 interface EmpleadoTableProps {
 	data: EmpleadoListDTO[];
@@ -34,12 +40,12 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 			children: <FormAsociarDependencia empleado={empleado} />,
 		});
 
-	const openDarDeBajaModal = (empleado: EmpleadoListDTO) =>
+	const openToggleAltaBajaModal = (empleado: EmpleadoListDTO) =>
 		modals.open({
 			modalId: 'dar-de-baja-empleado',
-			title: `Dar de baja `,
+			title: empleado.deleted_at === null ? "Dar de baja" : "Reactivar",
 			closeOnClickOutside: false,
-			children: <DarDeBajaEmpleado empleado={empleado} />,
+			children: <ToggleAltaBaja empleado={empleado} />,
 		});
 
 	return (
@@ -64,42 +70,54 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 				},
 				{
 					accessor: 'acciones',
-					render: (empleado) => (
-						<Flex gap={8}>
-							<Tooltip label='Ver' withArrow position='top-start'>
-								<ActionIcon variant='filled' onClick={() => openEmpleadoModal(empleado)}>
-									<EyeIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={`Editar`} withArrow position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color='yellow'
-									onClick={() => openUpdateEmpleadoModal(empleado)}
-								>
-									<PencilIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={`Asociar Dependencia`} position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color='orange'
-									onClick={() => openAsociarDependenciaModal(empleado)}
-								>
-									<SwapIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={`Dar de baja`} position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color='red'
-									onClick={() => openDarDeBajaModal(empleado)}
-								>
-									<TrashIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-						</Flex>
-					),
+					width: 200,
+					render: (empleado) => {
+						const empleadoActivo = empleado.deleted_at === null;
+						return (
+							<Flex gap={8}>
+								<Tooltip label='Ver' withArrow position='top-start'>
+									<ActionIcon variant='filled' onClick={() => openEmpleadoModal(empleado)}>
+										<EyeIcon size='1.2rem' />
+									</ActionIcon>
+								</Tooltip>
+								{empleadoActivo ? (
+									<Tooltip label={`Editar`} withArrow position='top-start'>
+										<ActionIcon
+											variant='filled'
+											color='yellow'
+											onClick={() => openUpdateEmpleadoModal(empleado)}
+										>
+											<PencilIcon size='1.2rem' />
+										</ActionIcon>
+									</Tooltip>
+								) : null}
+								{empleadoActivo ? (
+									<Tooltip label={`Asociar Dependencia`} position='top-start'>
+										<ActionIcon
+											variant='filled'
+											color='orange'
+											onClick={() => openAsociarDependenciaModal(empleado)}
+										>
+											<SwapIcon size='1.2rem' />
+										</ActionIcon>
+									</Tooltip>
+								) : null}
+								<Tooltip label={empleadoActivo ? 'Dar de baja' : 'Reactivar'} position='top-start'>
+									<ActionIcon
+										variant='filled'
+										color={empleadoActivo ? 'red' : 'gray'}
+										onClick={() => openToggleAltaBajaModal(empleado)}
+									>
+										{empleadoActivo ? (
+											<TrashIcon size='1.2rem' />
+										) : (
+											<ArrowCounterClockwiseIcon size='1.2rem' />
+										)}
+									</ActionIcon>
+								</Tooltip>
+							</Flex>
+						);
+					},
 				},
 			]}
 			rowBackgroundColor={({ deleted_at }) => {

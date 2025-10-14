@@ -41,8 +41,10 @@ const empleadoApi = {
 			submittedData
 		);
 	},
-	delete: async (id: number) => {
-		return await axiosInstance.delete<ApiResponse<EmpleadoListDTO | null>>(`/empleados/${id}`);
+	toggle: async (id: number) => {
+		return await axiosInstance.patch<ApiResponse<EmpleadoListDTO | null>>(
+			`/empleados/${id}/toggle`
+		);
 	},
 };
 
@@ -154,22 +156,26 @@ export const useEmpleado = () => {
 		});
 	};
 
-	const useDarDeBajaEmpleado = () => {
+	const useToggleAltaBajaEmpleado = () => {
 		return useMutation({
-			mutationFn: empleadoApi.delete,
+			mutationFn: empleadoApi.toggle,
 			onSuccess: (response) => {
 				const updatedEmpleado = response.data.data;
 				console.log(updatedEmpleado);
 				if (!updatedEmpleado) return;
 				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) => {
 					if (!oldData) return [updatedEmpleado];
-					return oldData.filter((empleado) => empleado.id !== updatedEmpleado.id);
+					return oldData.map((empleado) =>
+						empleado.id === updatedEmpleado.id ? updatedEmpleado : empleado
+					);
 				});
 				queryClient.invalidateQueries({
 					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
 				});
 				notifications.show({
-					message: `Empleado dado de baja correctamente`,
+					message: `Empleado ${
+						updatedEmpleado.deleted_at === null ? 'reactivado' : 'dado de baja'
+					} correctamente`,
 				});
 				modals.close('dar-de-baja-empleado');
 			},
@@ -189,6 +195,6 @@ export const useEmpleado = () => {
 		useCreateEmpleadoMutation,
 		useUpdateEmpleadoMutation,
 		useAsociarDependenciaMutation,
-		useDarDeBajaEmpleado,
+		useToggleAltaBajaEmpleado,
 	};
 };

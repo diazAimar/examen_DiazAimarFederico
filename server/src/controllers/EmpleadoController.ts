@@ -259,53 +259,13 @@ export class EmpleadoController {
 		}
 	};
 
-	delete = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+	toggle = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
-
 			const { id } = req.params;
 
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
-
-			const empleado = await em.findOne(Empleado, { id: value.id });
-
-			if (empleado === null) {
-				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
-			}
-
-			empleado.deleted_at = new Date();
-
-			await em.flush();
-
-			return sendResponse({ res: res, data: empleado });
-		} catch (error) {
-			return sendResponse({
-				res: res,
-				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
-				status: 500,
-			});
-		}
-	};
-
-	reactivar = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
-		try {
-			const em = RequestContext.getEntityManager()!;
-
-			const { id } = req.params;
-
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
+			const { error, value } = await idParamSchema.validate({ id });
+			if (error) return handleValidationErrors(res, error);
 
 			const empleado = await em.findOne(
 				Empleado,
@@ -313,18 +273,46 @@ export class EmpleadoController {
 				{ filters: { softDelete: false } }
 			);
 
-			if (empleado === null) {
-				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
+			if (!empleado) {
+				return sendResponse({
+					res,
+					error: 'Empleado inexistente',
+					status: 404,
+				});
 			}
 
-			empleado.deleted_at = null;
+			if (empleado.deleted_at) {
+				empleado.deleted_at = null;
+			} else {
+				empleado.deleted_at = new Date();
+			}
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: 'Empleado reactivado con exito' });
+			const empleadoFormateado = await em.findOne(
+				Empleado,
+				{ id: value.id },
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({
+				res,
+				data: empleadoFormateado,
+			});
 		} catch (error) {
 			return sendResponse({
-				res: res,
+				res,
 				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
