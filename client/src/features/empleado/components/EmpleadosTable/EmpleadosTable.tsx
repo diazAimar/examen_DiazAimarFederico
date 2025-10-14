@@ -6,6 +6,7 @@ import { modals } from '@mantine/modals';
 import { ModalEmpleado } from '../ModalEmpleado/ModalEmpleado';
 import { FormUpdateEmpleado } from '../../forms/FormUpdateEmpleado/FormUpdateEmpleado';
 import { FormAsociarDependencia } from '../../forms/FormAsociarDependencia/FormAsociarDependencia';
+import { DarDeBajaEmpleado } from '../DarDeBajaEmpleado/DarDeBajaEmpleado';
 
 interface EmpleadoTableProps {
 	data: EmpleadoListDTO[];
@@ -33,6 +34,14 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 			children: <FormAsociarDependencia empleado={empleado} />,
 		});
 
+	const openDarDeBajaModal = (empleado: EmpleadoListDTO) =>
+		modals.open({
+			modalId: 'dar-de-baja-empleado',
+			title: `Dar de baja `,
+			closeOnClickOutside: false,
+			children: <DarDeBajaEmpleado empleado={empleado} />,
+		});
+
 	return (
 		<DataTable
 			records={data}
@@ -52,12 +61,6 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 					accessor: 'created_at',
 					title: 'Alta',
 					render: (empleado) => new Date(empleado.created_at).toLocaleDateString(),
-				},
-				{
-					accessor: 'deleted_at',
-					title: 'Baja',
-					render: (empleado) =>
-						empleado.deleted_at ? new Date(empleado.deleted_at).toLocaleDateString() : '',
 				},
 				{
 					accessor: 'acciones',
@@ -84,6 +87,15 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 									onClick={() => openAsociarDependenciaModal(empleado)}
 								>
 									<SwapIcon size='1.2rem' />
+								</ActionIcon>
+							</Tooltip>
+							<Tooltip label={`Dar de baja`} position='top-start'>
+								<ActionIcon
+									variant='filled'
+									color='red'
+									onClick={() => openDarDeBajaModal(empleado)}
+								>
+									<TrashIcon size='1.2rem' />
 								</ActionIcon>
 							</Tooltip>
 						</Flex>

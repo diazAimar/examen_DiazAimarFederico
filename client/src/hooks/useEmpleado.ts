@@ -41,6 +41,9 @@ const empleadoApi = {
 			submittedData
 		);
 	},
+	delete: async (id: number) => {
+		return await axiosInstance.delete<ApiResponse<EmpleadoListDTO | null>>(`/empleados/${id}`);
+	},
 };
 
 export const useEmpleado = () => {
@@ -149,11 +152,41 @@ export const useEmpleado = () => {
 		});
 	};
 
+	const useDarDeBajaEmpleado = () => {
+		return useMutation({
+			mutationFn: empleadoApi.delete,
+			onSuccess: (response) => {
+				const updatedEmpleado = response.data.data;
+				console.log(updatedEmpleado);
+				if (!updatedEmpleado) return;
+				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) => {
+					if (!oldData) return [updatedEmpleado];
+					return oldData.filter((empleado) => empleado.id !== updatedEmpleado.id);
+				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
+				});
+				notifications.show({
+					message: `Empleado dado de baja correctamente`,
+				});
+				modals.close('dar-de-baja-empleado');
+			},
+			onError: (error: AxiosError<ApiResponse<string>>) => {
+				notifications.show({
+					message:
+						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
+					color: 'red',
+				});
+			},
+		});
+	};
+
 	return {
 		useGetEmpleadosQuery,
 		useGetEmpleadoByIdQuery,
 		useCreateEmpleadoMutation,
 		useUpdateEmpleadoMutation,
 		useAsociarDependenciaMutation,
+		useDarDeBajaEmpleado,
 	};
 };
