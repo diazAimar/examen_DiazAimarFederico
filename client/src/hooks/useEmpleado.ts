@@ -110,7 +110,11 @@ export const useEmpleado = () => {
 				modals.close('form-edit-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				console.log(error);
+				notifications.show({
+					message:
+						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
+					color: 'red',
+				});
 			},
 		});
 	};
@@ -136,7 +140,11 @@ export const useEmpleado = () => {
 				modals.close('form-asociar-dependencia-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				console.log(error);
+				notifications.show({
+					message:
+						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
+					color: 'red',
+				});
 			},
 		});
 	};
