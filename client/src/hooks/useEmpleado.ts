@@ -9,6 +9,7 @@ import type { EmpleadoDetailDTO } from '../interfaces/empleados/get-empleado-by-
 import type { ICreateEmpleadoSchema } from '../schemas/create-empleado';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
+import type { IUpdateEmpleadoSchema } from '../schemas/update-empleado';
 
 const empleadoApi = {
 	get: async () => {
@@ -16,7 +17,6 @@ const empleadoApi = {
 		return response.data.data ?? [];
 	},
 	getById: async (id: number) => {
-		console.log(id);
 		const response = await axiosInstance.get<ApiResponse<EmpleadoDetailDTO | null>>(
 			`/empleados/${id}`
 		);
@@ -25,6 +25,12 @@ const empleadoApi = {
 	post: async (submittedData: ICreateEmpleadoSchema) => {
 		return await axiosInstance.post<ApiResponse<EmpleadoListDTO | null>>(
 			'/empleados/',
+			submittedData
+		);
+	},
+	patch: async (submittedData: IUpdateEmpleadoSchema) => {
+		return await axiosInstance.patch<ApiResponse<EmpleadoListDTO | null>>(
+			`/empleados/${submittedData.id}`,
 			submittedData
 		);
 	},
@@ -72,9 +78,36 @@ export const useEmpleado = () => {
 		});
 	};
 
+	const useUpdateEmpleadoMutation = () => {
+		return useMutation({
+			mutationFn: empleadoApi.patch,
+			onSuccess: (response) => {
+				const updatedEmpleado = response.data.data;
+				if (!updatedEmpleado) return;
+				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) => {
+					if (!oldData) return [updatedEmpleado];
+					return oldData.map((empleado) =>
+						empleado.id === updatedEmpleado.id ? updatedEmpleado : empleado
+					);
+				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
+				});
+				notifications.show({
+					message: `Empleado editado correctamente`,
+				});
+				modals.close('form-edit-empleado');
+			},
+			onError: (error: AxiosError<ApiResponse<string>>) => {
+				console.log(error);
+			},
+		});
+	};
+
 	return {
 		useGetEmpleadosQuery,
 		useGetEmpleadoByIdQuery,
 		useCreateEmpleadoMutation,
+		useUpdateEmpleadoMutation,
 	};
 };

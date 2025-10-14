@@ -4,6 +4,7 @@ import { EyeIcon, PencilIcon, TrashIcon } from '@phosphor-icons/react';
 import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { modals } from '@mantine/modals';
 import { ModalEmpleado } from '../ModalEmpleado/ModalEmpleado';
+import { FormUpdateEmpleado } from '../../forms/FormUpdateEmpleado/FormUpdateEmpleado';
 
 interface EmpleadoTableProps {
 	data: EmpleadoListDTO[];
@@ -15,6 +16,13 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 			title: `Información de ${empleado.nombre} ${empleado.apellido}`,
 			children: <ModalEmpleado empleado={empleado} />,
 			size: 'xl',
+		});
+
+	const openUpdateEmpleadoModal = (empleado: EmpleadoListDTO) =>
+		modals.open({
+			modalId: 'form-edit-empleado',
+			title: `Editar: ${empleado.nombre} ${empleado.apellido}`,
+			children: <FormUpdateEmpleado empleado={empleado} />,
 		});
 
 	return (
@@ -47,9 +55,18 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 					accessor: 'acciones',
 					render: (empleado) => (
 						<Flex gap={8}>
-							<Tooltip label='Ver empleado completo' withArrow position='top-start'>
+							<Tooltip label='Ver' withArrow position='top-start'>
 								<ActionIcon variant='filled' onClick={() => openEmpleadoModal(empleado)}>
 									<EyeIcon size='1.2rem' />
+								</ActionIcon>
+							</Tooltip>
+							<Tooltip label={`Editar`} withArrow position='top-start'>
+								<ActionIcon
+									variant='filled'
+									color='yellow'
+									onClick={() => openUpdateEmpleadoModal(empleado)}
+								>
+									<PencilIcon size='1.2rem' />
 								</ActionIcon>
 							</Tooltip>
 						</Flex>

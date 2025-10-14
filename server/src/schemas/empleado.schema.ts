@@ -14,7 +14,6 @@ export interface IUpdateEmpleadoSchema {
 	legajo?: number;
 	nombre?: string;
 	apellido?: string;
-	dependencia_id?: number;
 }
 
 export interface IAsociarDependenciaSchema {
@@ -73,11 +72,6 @@ export const updateEmpleadoSchema = Joi.object<IUpdateEmpleadoSchema>({
 	}),
 	apellido: Joi.string().required().optional().messages({
 		'string.empty': 'El apellido del empleado es requerido',
-	}),
-	dependencia_id: Joi.number().integer().positive().optional().messages({
-		'number.base': 'El ID de la dependencia debe ser un número',
-		'number.integer': 'El ID de la dependencia debe ser un número entero',
-		'number.positive': 'El ID de la dependencia debe ser positivo',
 	}),
 });
 

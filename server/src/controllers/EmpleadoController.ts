@@ -166,19 +166,20 @@ export class EmpleadoController {
 		}
 	};
 
-	patch = async (req: Request<{}, {}, IUpdateEmpleadoSchema>, res: Response) => {
+	patch = async (req: Request<IIdParamSchema, {}, IUpdateEmpleadoSchema>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
 
-			const { id, dni, legajo, nombre, apellido, dependencia_id } = req.body;
+			const { dni, legajo, nombre, apellido } = req.body;
+
+			const { id } = req.params;
 
 			const { error, value } = await updateEmpleadoSchema.validate({
-					id,
-					dni,
-					legajo,
-					nombre,
-					apellido,
-					dependencia_id,
+				id,
+				dni,
+				legajo,
+				nombre,
+				apellido,
 			});
 
 			if (error) {
@@ -191,23 +192,32 @@ export class EmpleadoController {
 				return sendResponse({ res: res, error: 'Empleado inexistente', status: 404 });
 			}
 
-			const empleadoPorDNIoLegajo = await em.findOne(Empleado, {
-				$or: [{ dni }, { legajo }],
-				id: { $ne: value.id },
-			});
+			const empleadoByDNI = await em.findOne(
+				Empleado,
+				{ dni, id: { $ne: value.id } },
+				{ filters: { softDelete: false } }
+			);
 
-			if (empleadoPorDNIoLegajo !== null) {
+			if (empleadoByDNI !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe un empleado con ese DNI o legajo',
-					status: 409,
+					validationErrors: [{ key: 'dni', message: 'Ya existe un empleado con ese DNI' }],
+					status: 422,
 				});
 			}
 
-			const dependencia = await em.findOne(Dependencia, { id: value.dependencia_id });
+			const empleadoByLegajo = await em.findOne(
+				Empleado,
+				{ legajo, id: { $ne: value.id } },
+				{ filters: { softDelete: false } }
+			);
 
-			if (value.dependencia_id && dependencia === null) {
-				return sendResponse({ res: res, error: 'No existe la dependencia seleccionada' });
+			if (empleadoByLegajo) {
+				return sendResponse({
+					res: res,
+					validationErrors: [{ key: 'legajo', message: 'Ya existe un empleado con ese legajo' }],
+					status: 422,
+				});
 			}
 
 			em.assign(empleado, {
@@ -215,12 +225,28 @@ export class EmpleadoController {
 				legajo: value.legajo ?? empleado.legajo,
 				nombre: value.nombre ?? empleado.nombre,
 				apellido: value.apellido ?? empleado.apellido,
-				dependencia: dependencia ?? empleado.dependencia,
 			});
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: empleado });
+			const empleadoFormateado = await em.findOne(
+				Empleado,
+				{ id: value.id },
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: empleadoFormateado });
 		} catch (error) {
 			return sendResponse({
 				res: res,
