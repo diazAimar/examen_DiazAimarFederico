@@ -76,8 +76,9 @@ export const updateEmpleadoSchema = Joi.object<IUpdateEmpleadoSchema>({
 });
 
 export const asociarDependenciaSchema = Joi.object<IAsociarDependenciaSchema>({
-	dependencia_id: Joi.number().required().messages({
-		'number.base': 'El id de la dependencia debe ser un numero entero positivo',
-		'number.empty': 'El id de la dependencia es requerido',
+	dependencia_id: Joi.number().integer().positive().allow(null).optional().messages({
+		'number.base': 'El ID de la dependencia debe ser un número',
+		'number.integer': 'El ID de la dependencia debe ser un número entero',
+		'number.positive': 'El ID de la dependencia debe ser positivo',
 	}),
 });

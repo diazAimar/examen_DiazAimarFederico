@@ -1,10 +1,11 @@
 import { DataTable } from 'mantine-datatable';
 import { ActionIcon, Flex, Tooltip } from '@mantine/core';
-import { EyeIcon, PencilIcon, TrashIcon } from '@phosphor-icons/react';
+import { EyeIcon, PencilIcon, SwapIcon, TrashIcon } from '@phosphor-icons/react';
 import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { modals } from '@mantine/modals';
 import { ModalEmpleado } from '../ModalEmpleado/ModalEmpleado';
 import { FormUpdateEmpleado } from '../../forms/FormUpdateEmpleado/FormUpdateEmpleado';
+import { FormAsociarDependencia } from '../../forms/FormAsociarDependencia/FormAsociarDependencia';
 
 interface EmpleadoTableProps {
 	data: EmpleadoListDTO[];
@@ -23,6 +24,13 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 			modalId: 'form-edit-empleado',
 			title: `Editar: ${empleado.nombre} ${empleado.apellido}`,
 			children: <FormUpdateEmpleado empleado={empleado} />,
+		});
+
+	const openAsociarDependenciaModal = (empleado: EmpleadoListDTO) =>
+		modals.open({
+			modalId: 'form-asociar-dependencia-empleado',
+			title: `Asociar dependencia`,
+			children: <FormAsociarDependencia empleado={empleado} />,
 		});
 
 	return (
@@ -67,6 +75,15 @@ export const EmpleadosTable = ({ data }: EmpleadoTableProps) => {
 									onClick={() => openUpdateEmpleadoModal(empleado)}
 								>
 									<PencilIcon size='1.2rem' />
+								</ActionIcon>
+							</Tooltip>
+							<Tooltip label={`Asociar Dependencia`} position='top-start'>
+								<ActionIcon
+									variant='filled'
+									color='orange'
+									onClick={() => openAsociarDependenciaModal(empleado)}
+								>
+									<SwapIcon size='1.2rem' />
 								</ActionIcon>
 							</Tooltip>
 						</Flex>

@@ -350,17 +350,7 @@ export class EmpleadoController {
 				return handleValidationErrors(res, error);
 			}
 
-			const empleado = await em.findOne(
-				Empleado,
-				{ id: id },
-				{
-					populate: [
-						'dependencia.edificio',
-						'historialTraslados.dependencia_origen.edificio',
-						'historialTraslados.dependencia_destino.edificio',
-					],
-				}
-			);
+			const empleado = await em.findOne(Empleado, { id: id });
 
 			if (empleado === null) {
 				return sendResponse({
@@ -410,7 +400,23 @@ export class EmpleadoController {
 
 			await em.persistAndFlush(nuevoTraslado ? [empleado, nuevoTraslado] : [empleado]);
 
-			return sendResponse({ res: res, data: empleado });
+			const empleadoFormateado = await em.findOne(
+				Empleado,
+				{ id: id },
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+				}
+			);
+
+			return sendResponse({ res: res, data: empleadoFormateado });
 		} catch (error) {
 			return sendResponse({
 				res: res,

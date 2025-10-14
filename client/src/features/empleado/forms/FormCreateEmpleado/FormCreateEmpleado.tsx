@@ -43,7 +43,6 @@ export const FormCreateEmpleado = () => {
 		try {
 			await mutateAsync(data);
 		} catch (error) {
-			console.log(error);
 			handleValidationErrors<ICreateEmpleadoSchema>(
 				error as AxiosError<ApiResponse<null>>,
 				setError
@@ -118,12 +117,10 @@ export const FormCreateEmpleado = () => {
 											}
 										}}
 										error={errors.dependencia_id?.message}
+										clearable
 									/>
 								)}
 							/>
-							<Text c='dimmed' size='xs'>
-								Para deseleccionar, clickee nuevamente la opcion elegida
-							</Text>
 						</Stack>
 					) : (
 						'No hay dependencias para asignar'

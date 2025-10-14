@@ -10,6 +10,7 @@ import type { ICreateEmpleadoSchema } from '../schemas/create-empleado';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import type { IUpdateEmpleadoSchema } from '../schemas/update-empleado';
+import type { IAsociarDependenciaSchema } from '../schemas/asociar-dependencia';
 
 const empleadoApi = {
 	get: async () => {
@@ -31,6 +32,12 @@ const empleadoApi = {
 	patch: async (submittedData: IUpdateEmpleadoSchema) => {
 		return await axiosInstance.patch<ApiResponse<EmpleadoListDTO | null>>(
 			`/empleados/${submittedData.id}`,
+			submittedData
+		);
+	},
+	asociarDependencia: async (submittedData: IAsociarDependenciaSchema) => {
+		return await axiosInstance.patch<ApiResponse<EmpleadoListDTO | null>>(
+			`/empleados/${submittedData.id}/asociar_dependencia`,
 			submittedData
 		);
 	},
@@ -73,7 +80,11 @@ export const useEmpleado = () => {
 				modals.close('form-create-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				console.log(error);
+				notifications.show({
+					message:
+						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
+					color: 'red',
+				});
 			},
 		});
 	};
@@ -104,10 +115,37 @@ export const useEmpleado = () => {
 		});
 	};
 
+	const useAsociarDependenciaMutation = () => {
+		return useMutation({
+			mutationFn: empleadoApi.asociarDependencia,
+			onSuccess: (response) => {
+				const updatedEmpleado = response.data.data;
+				if (!updatedEmpleado) return;
+				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) => {
+					if (!oldData) return [updatedEmpleado];
+					return oldData.map((empleado) =>
+						empleado.id === updatedEmpleado.id ? updatedEmpleado : empleado
+					);
+				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
+				});
+				notifications.show({
+					message: `Empleado asociado a la dependencia correctamente`,
+				});
+				modals.close('form-asociar-dependencia-empleado');
+			},
+			onError: (error: AxiosError<ApiResponse<string>>) => {
+				console.log(error);
+			},
+		});
+	};
+
 	return {
 		useGetEmpleadosQuery,
 		useGetEmpleadoByIdQuery,
 		useCreateEmpleadoMutation,
 		useUpdateEmpleadoMutation,
+		useAsociarDependenciaMutation,
 	};
 };
