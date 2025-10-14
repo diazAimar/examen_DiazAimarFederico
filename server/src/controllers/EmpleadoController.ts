@@ -360,6 +360,29 @@ export class EmpleadoController {
 				});
 			}
 
+			if (value.dependencia_id === null) {
+				em.assign(empleado, { dependencia: null });
+				await em.persistAndFlush(empleado);
+
+				const empleadoFormateado = await em.findOne(
+					Empleado,
+					{ id },
+					{
+						fields: [
+							'nombre',
+							'apellido',
+							'dni',
+							'legajo',
+							'created_at',
+							'deleted_at',
+							'dependencia.nombre',
+						],
+					}
+				);
+
+				return sendResponse({ res, data: empleadoFormateado });
+			}
+
 			const dependenciaDestino = await em.findOne(
 				Dependencia,
 				{ id: value.dependencia_id },

@@ -138,7 +138,9 @@ export const useEmpleado = () => {
 					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
 				});
 				notifications.show({
-					message: `Empleado asociado a la dependencia correctamente`,
+					message: `Empleado ${
+						updatedEmpleado.dependencia === null ? 'eliminado de ' : 'asociado a '
+					} la dependencia correctamente`,
 				});
 				modals.close('form-asociar-dependencia-empleado');
 			},
