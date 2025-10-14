@@ -69,6 +69,9 @@ export class EmpleadoController {
 						'historialTraslados.dependencia_destino.edificio',
 					],
 					filters: { softDelete: false },
+					orderBy: {
+						historialTraslados: { created_at: 'DESC' },
+					},
 				}
 			);
 			if (empleado === null) {
