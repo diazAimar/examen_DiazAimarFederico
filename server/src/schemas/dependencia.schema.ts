@@ -3,6 +3,7 @@ import Joi from 'joi';
 export interface ICreateDependenciaSchema {
 	nombre: string;
 	numero_de_oficina: number;
+	edificio_id?: number | undefined;
 }
 
 export interface IUpdateDependenciaSchema {
@@ -25,6 +26,11 @@ export const createDependenciaSchema = Joi.object<ICreateDependenciaSchema>({
 		'number.empty': 'El número de oficina de la dependencia es requerido',
 		'number.min': 'El número de oficina de la dependencia debe ser al menos 1',
 		'number.max': 'El número de oficina de la dependencia debe ser al menos 1',
+	}),
+	edificio_id: Joi.number().integer().positive().optional().messages({
+		'number.base': 'El ID del edificios debe ser un número',
+		'number.integer': 'El ID del edificios debe ser un número entero',
+		'number.positive': 'El ID del edificios debe ser positivo',
 	}),
 });
 

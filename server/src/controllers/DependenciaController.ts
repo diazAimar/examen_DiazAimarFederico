@@ -23,7 +23,8 @@ export class DependenciaController {
 				{},
 				{
 					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
-					// filters: { softDelete: false },
+					filters: { softDelete: false },
+					orderBy: { created_at: 'DESC' },
 				}
 			);
 			return sendResponse({ res: res, data: dependencias });
@@ -53,7 +54,7 @@ export class DependenciaController {
 			const dependencia = await em.findOne(
 				Dependencia,
 				{ id: req.params.id },
-				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
+				{ populate: ['edificio', 'empleados'] }
 			);
 
 			if (dependencia === null) {
@@ -73,38 +74,86 @@ export class DependenciaController {
 		try {
 			const em = RequestContext.getEntityManager()!;
 
-			const { nombre, numero_de_oficina } = req.body;
+			const { nombre, numero_de_oficina, edificio_id } = req.body;
 
 			const { error, value } = await createDependenciaSchema.validate({
 				nombre,
 				numero_de_oficina,
+				edificio_id,
 			});
 
 			if (error) {
 				return handleValidationErrors(res, error);
 			}
 
-			const dependenciaByNumDeOficina = await em.findOne(Dependencia, {
-				$or: [{ nombre }, { numero_de_oficina }],
-			});
+			const dependenciaByNombre = await em.findOne(
+				Dependencia,
+				{ nombre },
+				{ filters: { softDelete: false } }
+			);
 
-			if (dependenciaByNumDeOficina !== null) {
+			if (dependenciaByNombre !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe una dependencia con ese nombre o número de oficina',
-					status: 409,
+					validationErrors: [
+						{ key: 'nombre', message: 'Ya existe una dependencia con ese nombre' },
+					],
+					status: 422,
+				});
+			}
+
+			const dependenciaByNumDeOficina = await em.findOne(
+				Dependencia,
+				{ numero_de_oficina },
+				{ filters: { softDelete: false } }
+			);
+
+			if (dependenciaByNumDeOficina) {
+				return sendResponse({
+					res: res,
+					validationErrors: [
+						{
+							key: 'numero_de_oficina',
+							message: 'Ya existe una dependencia con ese número de oficina',
+						},
+					],
+					status: 422,
+				});
+			}
+
+			const edificio = await em.findOne(Edificio, { id: value.edificio_id });
+
+			if (value.edificio_id && edificio === null) {
+				return sendResponse({
+					res: res,
+					validationErrors: [
+						{
+							key: 'edificio_id',
+							message: 'No existe el edificio seleccionado',
+						},
+					],
+					status: 422,
 				});
 			}
 
 			const dependenciaNueva = await em.create(Dependencia, {
 				nombre: value.nombre,
 				numero_de_oficina: value.numero_de_oficina,
-				edificio: null,
+				edificio: edificio,
 			});
 
 			await em.persistAndFlush(dependenciaNueva);
 
-			return sendResponse({ res: res, data: dependenciaNueva });
+			const dependenciaFormateada = await em.findOne(
+				Dependencia,
+				{ id: dependenciaNueva.id },
+				{
+					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: dependenciaFormateada });
 		} catch (error) {
 			return sendResponse({
 				res: res,
