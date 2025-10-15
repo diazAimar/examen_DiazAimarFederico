@@ -30,7 +30,7 @@ const bootstrap = async () => {
 	app.use('/api/edificios/', edificioRouter);
 
 	app.listen(port, () => {
-		console.log('App levantada en puerto 8000');
+		console.log(`App levantada en puerto ${port}`);
 	});
 };
 
