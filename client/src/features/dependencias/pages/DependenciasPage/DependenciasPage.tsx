@@ -7,6 +7,7 @@ import { EmpleadosActivosTable } from '../../../empleado/components/EmpleadosAct
 import { EmpleadosBajaTable } from '../../../empleado/components/EmpleadosBajaTable/EmpleadosBajaTable';
 import { DependenciasActivasTable } from '../../components/DependenciasActivasTable/DependenciasActivasTable';
 import { FormCreateDependencia } from '../../forms/FormCreateDependencia/FormCreateDependencia';
+import { DependenciasBajaTable } from '../../components/DependenciasBajaTable/DependenciasBajaTable';
 
 export const DependenciasPage = () => {
 	const { useGetDependencias } = useDependencia();
@@ -51,9 +52,9 @@ export const DependenciasPage = () => {
 			</Stack>
 			<Stack gap={8} w={'100%'}>
 				<Title order={4}>Dependencias Dadas de Baja</Title>
-				{/* <div style={{ width: '100%' }}>
-					<EmpleadosBajaTable records={dependenciasBaja} />
-				</div> */}
+				<div style={{ width: '100%' }}>
+					<DependenciasBajaTable records={dependenciasBaja} />
+				</div>
 			</Stack>
 		</Stack>
 	);

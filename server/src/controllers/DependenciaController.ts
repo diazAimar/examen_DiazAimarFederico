@@ -7,7 +7,7 @@ import { handleValidationErrors } from '../utils/handleValidationErrors';
 import {
 	asociarDependenciaSchema,
 	createDependenciaSchema,
-	IAsociarDependenciaSchema,
+	IAsociarEdificioSchema,
 	ICreateDependenciaSchema,
 	IUpdateDependenciaSchema,
 	updateDependenciaSchema,
@@ -54,7 +54,7 @@ export class DependenciaController {
 			const dependencia = await em.findOne(
 				Dependencia,
 				{ id: req.params.id },
-				{ populate: ['edificio', 'empleados'] }
+				{ populate: ['edificio', 'empleados'], filters: { softDelete: false } }
 			);
 
 			if (dependencia === null) {
@@ -163,17 +163,18 @@ export class DependenciaController {
 		}
 	};
 
-	patch = async (req: Request<{}, {}, IUpdateDependenciaSchema>, res: Response) => {
+	patch = async (req: Request<IIdParamSchema, {}, IUpdateDependenciaSchema>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
 
-			const { id, nombre, numero_de_oficina, edificio_id } = req.body;
+			const { nombre, numero_de_oficina } = req.body;
+
+			const { id } = req.params;
 
 			const { error, value } = await updateDependenciaSchema.validate({
 				id,
 				nombre,
 				numero_de_oficina,
-				edificio_id,
 			});
 
 			if (error) {
@@ -190,34 +191,58 @@ export class DependenciaController {
 				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
 			}
 
-			const dependenciaByNumDeOficina = await em.findOne(Dependencia, {
-				$or: [{ nombre }, { numero_de_oficina }],
-				id: { $ne: value.id },
-			});
+			const dependenciaByNombre = await em.findOne(
+				Dependencia,
+				{ nombre: value.nombre, id: { $ne: value.id } },
+				{ filters: { softDelete: false } }
+			);
+
+			if (dependenciaByNombre !== null) {
+				return sendResponse({
+					res: res,
+					validationErrors: [
+						{ key: 'nombre', message: 'Ya existe una dependencia con ese nombre' },
+					],
+					status: 422,
+				});
+			}
+
+			const dependenciaByNumDeOficina = await em.findOne(
+				Dependencia,
+				{ numero_de_oficina: value.numero_de_oficina, id: { $ne: value.id } },
+				{ filters: { softDelete: false } }
+			);
 
 			if (dependenciaByNumDeOficina !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe una dependencia con ese nombre o número de oficina',
-					status: 409,
+					validationErrors: [
+						{
+							key: 'numero_de_oficina',
+							message: 'Ya existe una dependencia con ese número de oficina',
+						},
+					],
+					status: 422,
 				});
-			}
-
-			const edificio = await em.findOne(Edificio, { id: value.edificio_id });
-
-			if (value.edificio_id && edificio === null) {
-				return sendResponse({ res: res, error: 'No existe el edificio seleccionado' });
 			}
 
 			em.assign(dependencia, {
 				nombre: value.nombre ?? dependencia.nombre,
 				numero_de_oficina: value.numero_de_oficina ?? dependencia.numero_de_oficina,
-				edificio: edificio,
 			});
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: dependencia });
+			const dependenciaFormateada = await em.findOne(
+				Dependencia,
+				{ id: value.id },
+				{
+					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: dependenciaFormateada });
 		} catch (error) {
 			return sendResponse({
 				res: res,
@@ -227,53 +252,13 @@ export class DependenciaController {
 		}
 	};
 
-	delete = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+	toggle = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
-
 			const { id } = req.params;
 
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
-
-			const dependencia = await em.findOne(Dependencia, { id: value.id });
-
-			if (dependencia === null) {
-				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
-			}
-
-			dependencia.deleted_at = new Date();
-
-			await em.flush();
-
-			return sendResponse({ res: res, data: 'Dependencia eliminada con exito' });
-		} catch (error) {
-			return sendResponse({
-				res: res,
-				error: `Ocurrió un error inesperado al eliminar la dependencia. Por favor, intente nuevamente. Error: ${error}`,
-				status: 500,
-			});
-		}
-	};
-
-	reactivar = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
-		try {
-			const em = RequestContext.getEntityManager()!;
-
-			const { id } = req.params;
-
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
+			const { error, value } = await idParamSchema.validate({ id });
+			if (error) return handleValidationErrors(res, error);
 
 			const dependencia = await em.findOne(
 				Dependencia,
@@ -281,18 +266,38 @@ export class DependenciaController {
 				{ filters: { softDelete: false } }
 			);
 
-			if (dependencia === null) {
-				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			if (!dependencia) {
+				return sendResponse({
+					res,
+					error: 'Dependencia inexistente',
+					status: 404,
+				});
 			}
 
-			dependencia.deleted_at = null;
+			if (dependencia.deleted_at) {
+				dependencia.deleted_at = null;
+			} else {
+				dependencia.deleted_at = new Date();
+			}
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: 'Dependencia reactivado con exito' });
+			const dependenciaFormateada = await em.findOne(
+				Dependencia,
+				{ id: value.id },
+				{
+					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({
+				res,
+				data: dependenciaFormateada,
+			});
 		} catch (error) {
 			return sendResponse({
-				res: res,
+				res,
 				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
@@ -300,7 +305,7 @@ export class DependenciaController {
 	};
 
 	asociarEdificio = async (
-		req: Request<IIdParamSchema, {}, IAsociarDependenciaSchema>,
+		req: Request<IIdParamSchema, {}, IAsociarEdificioSchema>,
 		res: Response
 	) => {
 		try {
@@ -311,6 +316,7 @@ export class DependenciaController {
 			const { edificio_id } = req.body;
 
 			const { error, value } = await asociarDependenciaSchema.validate({
+				id,
 				edificio_id,
 			});
 
@@ -318,24 +324,31 @@ export class DependenciaController {
 				return handleValidationErrors(res, error);
 			}
 
-			const dependencia = await em.findOne(
-				Dependencia,
-				{ id },
-				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
-			);
+			const dependencia = await em.findOne(Dependencia, { id }, { populate: ['edificio'] });
 
 			if (dependencia === null) {
 				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
 			}
 
-			const edificio = await em.findOne(
-				Edificio,
-				{ id: value.edificio_id },
-				{ populate: ['dependencias'] }
-			);
+			if (value.edificio_id === null) {
+				em.assign(dependencia, { edificio: null });
+				await em.persistAndFlush(dependencia);
+
+				const dependenciaFormateada = await em.findOne(
+					Dependencia,
+					{ id: value.id },
+					{
+						fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+						filters: { softDelete: false },
+					}
+				);
+
+				return sendResponse({ res: res, data: dependenciaFormateada });
+			}
+			const edificio = await em.findOne(Edificio, { id: value.edificio_id });
 
 			if (edificio === null) {
-				return sendResponse({ res: res, error: 'No existe el edificio seleccionado' });
+				return sendResponse({ res: res, error: 'No existe el edificio seleccionado', status: 404 });
 			}
 
 			em.assign(dependencia, {
@@ -344,7 +357,16 @@ export class DependenciaController {
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: dependencia });
+			const dependenciaFormateada = await em.findOne(
+				Dependencia,
+				{ id: value.id },
+				{
+					fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: dependenciaFormateada });
 		} catch (error) {
 			return sendResponse({
 				res: res,

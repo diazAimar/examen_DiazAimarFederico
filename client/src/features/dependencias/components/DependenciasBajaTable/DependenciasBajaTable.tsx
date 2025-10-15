@@ -10,6 +10,7 @@ import {
 import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get-dependencias';
 import { modals } from '@mantine/modals';
 import { ModalDependencia } from '../ModalDependencia/ModalDependencia';
+import { ToggleAltaBaja } from '../ToggleAltaBajaDependencia/ToggleAltaBajaDependencia';
 
 interface DependenciaTableProps {
 	records: DependenciaListDTO[];
@@ -23,18 +24,18 @@ export const DependenciasBajaTable = ({ records }: DependenciaTableProps) => {
 			size: 'xl',
 		});
 
-	/* const openToggleAltaBajaModal = (dependencia: DependenciaListDTO) =>
+	const openToggleAltaBajaModal = (dependencia: DependenciaListDTO) =>
 		modals.open({
-			modalId: 'dar-de-baja-dependencia',
+			modalId: 'toggle-dependencia',
 			title: dependencia.deleted_at === null ? 'Dar de baja' : 'Reactivar',
 			closeOnClickOutside: false,
 			children: <ToggleAltaBaja dependencia={dependencia} />,
-		}); */
+		});
 
 	return (
 		<DataTable
 			records={records}
-			noRecordsText='No se encontraron dependencias activas'
+			noRecordsText='No se encontraron dependencias dadas de baja'
 			withTableBorder
 			borderRadius='sm'
 			minHeight={150}
@@ -50,6 +51,12 @@ export const DependenciasBajaTable = ({ records }: DependenciaTableProps) => {
 					render: (dependencia) => new Date(dependencia.created_at).toLocaleDateString(),
 				},
 				{
+					accessor: 'deleted_at',
+					title: 'Baja',
+					render: (dependencia) =>
+						dependencia.deleted_at ? new Date(dependencia.deleted_at).toLocaleDateString() : '',
+				},
+				{
 					accessor: 'acciones',
 					width: 200,
 					render: (dependencia) => {
@@ -60,31 +67,14 @@ export const DependenciasBajaTable = ({ records }: DependenciaTableProps) => {
 										<EyeIcon size='1.2rem' />
 									</ActionIcon>
 								</Tooltip>
-								<Tooltip label={`Editar`} withArrow position='top-start'>
+
+								<Tooltip label={'Reactivar'} position='top-start'>
 									<ActionIcon
 										variant='filled'
-										color='yellow'
-										onClick={() => console.log(dependencia)}
+										color='gray'
+										onClick={() => openToggleAltaBajaModal(dependencia)}
 									>
-										<PencilIcon size='1.2rem' />
-									</ActionIcon>
-								</Tooltip>
-								<Tooltip label={`Asociar Edificio`} position='top-start'>
-									<ActionIcon
-										variant='filled'
-										color='orange'
-										onClick={() => console.log(dependencia)}
-									>
-										<SwapIcon size='1.2rem' />
-									</ActionIcon>
-								</Tooltip>
-								<Tooltip label={'Dar de baja'} position='top-start'>
-									<ActionIcon
-										variant='filled'
-										color={'red'}
-										onClick={() => console.log(dependencia)}
-									>
-										<TrashIcon size='1.2rem' />
+										<ArrowCounterClockwiseIcon size='1.2rem' />
 									</ActionIcon>
 								</Tooltip>
 							</Flex>

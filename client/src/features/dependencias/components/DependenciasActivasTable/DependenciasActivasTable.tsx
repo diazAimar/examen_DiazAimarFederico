@@ -6,6 +6,9 @@ import { ModalDependencia } from '../ModalDependencia/ModalDependencia';
 import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
 import { useMemo, useState } from 'react';
 import { CustomFilterInput } from '../../../../components/CustomFilterInput/CustomFilterInput';
+import { FormUpdateDependencia } from '../../forms/FormUpdateDependencia/FormUpdateDependencia';
+import { FormAsociarEdificio } from '../../forms/FormAsociarEdificio/FormAsociarEdificio';
+import { ToggleAltaBaja } from '../ToggleAltaBajaDependencia/ToggleAltaBajaDependencia';
 
 interface DependenciaTableProps {
 	records: DependenciaListDTO[];
@@ -21,27 +24,27 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 			size: 'xl',
 		});
 
-	/*const openUpdateEmpleadoModal = (dependencia: DependenciaListDTO) =>
+	const openUpdateDependenciaModal = (dependencia: DependenciaListDTO) =>
 		modals.open({
 			modalId: 'form-edit-dependencia',
-			title: `Editar: ${dependencia.nombre} ${dependencia.apellido}`,
-			children: <FormUpdateEmpleado dependencia={dependencia} />,
+			title: `Editar: ${dependencia.nombre} `,
+			children: <FormUpdateDependencia dependencia={dependencia} />,
 		});
 
-	const openAsociarDependenciaModal = (dependencia: DependenciaListDTO) =>
+	const openAsociarEdificioModal = (dependencia: DependenciaListDTO) =>
 		modals.open({
-			modalId: 'form-asociar-dependencia-dependencia',
-			title: `Asociar dependencia`,
-			children: <FormAsociarDependencia dependencia={dependencia} />,
+			modalId: 'form-asociar-edificio-dependencia',
+			title: `Asociar edificio`,
+			children: <FormAsociarEdificio dependencia={dependencia} />,
 		});
 
 	const openToggleAltaBajaModal = (dependencia: DependenciaListDTO) =>
 		modals.open({
-			modalId: 'dar-de-baja-dependencia',
+			modalId: 'toggle-dependencia',
 			title: dependencia.deleted_at === null ? 'Dar de baja' : 'Reactivar',
 			closeOnClickOutside: false,
 			children: <ToggleAltaBaja dependencia={dependencia} />,
-		}); */
+		});
 
 	const filteredRecords = useMemo(() => {
 		if (!finalDependenciaQuery) {
@@ -89,7 +92,7 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 								<ActionIcon
 									variant='filled'
 									color='yellow'
-									onClick={() => console.log(dependencia)}
+									onClick={() => openUpdateDependenciaModal(dependencia)}
 								>
 									<PencilIcon size='1.2rem' />
 								</ActionIcon>
@@ -98,13 +101,17 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 								<ActionIcon
 									variant='filled'
 									color='orange'
-									onClick={() => console.log(dependencia)}
+									onClick={() => openAsociarEdificioModal(dependencia)}
 								>
 									<SwapIcon size='1.2rem' />
 								</ActionIcon>
 							</Tooltip>
 							<Tooltip label={'Dar de baja'} position='top-start'>
-								<ActionIcon variant='filled' color={'red'} onClick={() => console.log(dependencia)}>
+								<ActionIcon
+									variant='filled'
+									color={'red'}
+									onClick={() => openToggleAltaBajaModal(dependencia)}
+								>
 									<TrashIcon size='1.2rem' />
 								</ActionIcon>
 							</Tooltip>
