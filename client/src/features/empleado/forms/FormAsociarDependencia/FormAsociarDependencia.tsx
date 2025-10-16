@@ -70,7 +70,11 @@ export const FormAsociarDependencia = ({ empleado }: ModalFormUpdateEmpleadoProp
 									<Select
 										maxDropdownHeight={380}
 										label='Dependencia'
-										data={dependencias.map((d) => d.nombre)}
+										data={dependencias.map((d) => ({
+											value: d.nombre,
+											label: d.nombre,
+											disabled: !!d.deleted_at,
+										}))}
 										value={selectedDependenciaName}
 										onChange={(value) => {
 											const dependencia = dependencias.find((d) => d.nombre === value);
@@ -91,6 +95,9 @@ export const FormAsociarDependencia = ({ empleado }: ModalFormUpdateEmpleadoProp
 									/>
 								)}
 							/>
+							<Text c='dimmed' size='sm'>
+								Dependencias dadas de baja no podrán ser seleccionadas, pero si eliminadas
+							</Text>
 						</Stack>
 					) : (
 						'No hay dependencias para asignar'

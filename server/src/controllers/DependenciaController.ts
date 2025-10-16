@@ -53,7 +53,7 @@ export class DependenciaController {
 
 			const dependencia = await em.findOne(
 				Dependencia,
-				{ id: req.params.id },
+				{ id: value.id },
 				{ populate: ['edificio', 'empleados'], filters: { softDelete: false } }
 			);
 
@@ -324,7 +324,11 @@ export class DependenciaController {
 				return handleValidationErrors(res, error);
 			}
 
-			const dependencia = await em.findOne(Dependencia, { id }, { populate: ['edificio'] });
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id },
+				{ populate: ['edificio'], filters: { softDelete: false } }
+			);
 
 			if (dependencia === null) {
 				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
@@ -332,7 +336,7 @@ export class DependenciaController {
 
 			if (value.edificio_id === null) {
 				em.assign(dependencia, { edificio: null });
-				await em.persistAndFlush(dependencia);
+				await em.flush();
 
 				const dependenciaFormateada = await em.findOne(
 					Dependencia,
@@ -340,15 +344,20 @@ export class DependenciaController {
 					{
 						fields: ['nombre', 'numero_de_oficina', 'edificio.nombre', 'created_at', 'deleted_at'],
 						filters: { softDelete: false },
+						populate: ['edificio'],
+						refresh: true,
 					}
 				);
-
 				return sendResponse({ res: res, data: dependenciaFormateada });
 			}
 			const edificio = await em.findOne(Edificio, { id: value.edificio_id });
 
 			if (edificio === null) {
-				return sendResponse({ res: res, error: 'No existe el edificio seleccionado', status: 404 });
+				return sendResponse({
+					res: res,
+					error: 'No existe el edificio seleccionado o se encuentra dado de baja',
+					status: 404,
+				});
 			}
 
 			em.assign(dependencia, {

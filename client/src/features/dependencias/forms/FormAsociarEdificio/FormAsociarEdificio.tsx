@@ -69,7 +69,11 @@ export const FormAsociarEdificio = ({ dependencia }: ModalFormAsociarEdificioPro
 									<Select
 										maxDropdownHeight={380}
 										label='Edificio'
-										data={edificios.map((d) => d.nombre)}
+										data={edificios.map((e) => ({
+											value: e.nombre,
+											label: e.nombre,
+											disabled: !!e.deleted_at,
+										}))}
 										value={selectedEdificioName}
 										onChange={(value) => {
 											const edificio = edificios.find((d) => d.nombre === value);
@@ -90,6 +94,9 @@ export const FormAsociarEdificio = ({ dependencia }: ModalFormAsociarEdificioPro
 									/>
 								)}
 							/>
+							<Text c='dimmed' size='sm'>
+								Edificios dados de baja no podrán ser seleccionados, pero si eliminados
+							</Text>
 						</Stack>
 					) : (
 						'No hay edificios para asignar'

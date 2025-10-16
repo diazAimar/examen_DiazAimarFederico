@@ -338,7 +338,7 @@ export class EmpleadoController {
 				return handleValidationErrors(res, error);
 			}
 
-			const empleado = await em.findOne(Empleado, { id: id });
+			const empleado = await em.findOne(Empleado, { id: id }, { filters: { softDelete: false } });
 
 			if (empleado === null) {
 				return sendResponse({
@@ -380,7 +380,7 @@ export class EmpleadoController {
 			if (dependenciaDestino === null) {
 				return sendResponse({
 					res: res,
-					error: 'No existe la dependencia de destino seleccionada',
+					error: 'No existe la dependencia de destino seleccionada o se encuentra dada de baja',
 					status: 404,
 				});
 			}
