@@ -75,7 +75,7 @@ export function TanstackDataTable<TData>({ data, columns }: ReusableMantineTable
 								{headerGroup.headers.map((header) => (
 									<Table.Th key={header.id}>
 										<Group gap='xs' wrap='nowrap'>
-											<Text>{flexRender(header.column.columnDef.header, header.getContext())}</Text>
+											<Text fw='bold' size='sm'>{flexRender(header.column.columnDef.header, header.getContext())}</Text>
 											<ActionIcon
 												onClick={header.column.getToggleSortingHandler()}
 												disabled={!header.column.getCanSort()}
