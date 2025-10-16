@@ -23,7 +23,7 @@ export const FormAsociarEdificio = ({ dependencia }: ModalFormAsociarEdificioPro
 	const { mutateAsync, isPending, isSuccess } = useAsociarEdificioMutation();
 
 	const { useGetEdificios } = useEdificio();
-	const { data: edificios, isLoading } = useGetEdificios();
+	const { data: edificios, isFetching } = useGetEdificios();
 
 	const {
 		control,
@@ -58,7 +58,7 @@ export const FormAsociarEdificio = ({ dependencia }: ModalFormAsociarEdificioPro
 		<form onSubmit={handleSubmit(onSubmit)}>
 			<Fieldset variant='unstyled' disabled={isPending || isSuccess}>
 				<Stack gap={'md'}>
-					{isLoading ? (
+					{isFetching ? (
 						<Loader />
 					) : edificios && edificios.length > 0 ? (
 						<Stack gap={2}>

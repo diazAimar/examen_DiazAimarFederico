@@ -16,7 +16,7 @@ export const FormCreateDependencia = () => {
 	const { mutateAsync, isPending, isSuccess } = useCreateDependenciaMutation();
 
 	const { useGetEdificios } = useEdificio();
-	const { data: edificios, isLoading } = useGetEdificios();
+	const { data: edificios, isFetching } = useGetEdificios();
 
 	const {
 		control,
@@ -64,7 +64,7 @@ export const FormCreateDependencia = () => {
 						)}
 					/>
 
-					{isLoading ? (
+					{isFetching ? (
 						<Loader />
 					) : edificios && edificios.length > 0 ? (
 						<Stack gap={2}>

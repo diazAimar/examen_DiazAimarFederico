@@ -22,7 +22,7 @@ interface ModalDependenciaProps {
 }
 export const ModalDependencia = ({ dependencia }: ModalDependenciaProps) => {
 	const { useGetDependenciaByIdQuery } = useDependencia();
-	const { data, isLoading } = useGetDependenciaByIdQuery(dependencia.id);
+	const { data, isFetching } = useGetDependenciaByIdQuery(dependencia.id);
 	const [isEdificioOpened, { toggle: toggleEdificio }] = useDisclosure(false);
 
 	const listItems = [
@@ -57,7 +57,7 @@ export const ModalDependencia = ({ dependencia }: ModalDependenciaProps) => {
 				))}
 			</Box>
 			{data?.edificio ? <Divider /> : null}
-			{isLoading ? (
+			{isFetching ? (
 				<Center>
 					<Loader size='lg' />
 				</Center>

@@ -27,7 +27,7 @@ export const FormCreateEmpleado = () => {
 	const { mutateAsync, isPending, isSuccess } = useCreateEmpleadoMutation();
 
 	const { useGetDependencias } = useDependencia();
-	const { data: dependencias, isLoading } = useGetDependencias();
+	const { data: dependencias, isFetching } = useGetDependencias();
 
 	const {
 		control,
@@ -96,7 +96,7 @@ export const FormCreateEmpleado = () => {
 							/>
 						)}
 					/>
-					{isLoading ? (
+					{isFetching ? (
 						<Loader />
 					) : dependencias && dependencias.length > 0 ? (
 						<Stack gap={2}>

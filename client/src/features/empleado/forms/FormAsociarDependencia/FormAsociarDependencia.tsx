@@ -23,7 +23,7 @@ export const FormAsociarDependencia = ({ empleado }: ModalFormUpdateEmpleadoProp
 	const { mutateAsync, isPending, isSuccess } = useAsociarDependenciaMutation();
 
 	const { useGetDependencias } = useDependencia();
-	const { data: dependencias, isLoading } = useGetDependencias();
+	const { data: dependencias, isFetching } = useGetDependencias();
 
 	const {
 		control,
@@ -59,7 +59,7 @@ export const FormAsociarDependencia = ({ empleado }: ModalFormUpdateEmpleadoProp
 		<form onSubmit={handleSubmit(onSubmit)}>
 			<Fieldset variant='unstyled' disabled={isPending || isSuccess}>
 				<Stack gap={'md'}>
-					{isLoading ? (
+					{isFetching ? (
 						<Loader />
 					) : dependencias && dependencias.length > 0 ? (
 						<Stack gap={2}>

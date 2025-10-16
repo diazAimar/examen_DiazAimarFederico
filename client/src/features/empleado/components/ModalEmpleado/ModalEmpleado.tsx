@@ -22,7 +22,7 @@ interface ModalEmpleadoProps {
 }
 export const ModalEmpleado = ({ empleado }: ModalEmpleadoProps) => {
 	const { useGetEmpleadoByIdQuery } = useEmpleado();
-	const { data, isLoading } = useGetEmpleadoByIdQuery(empleado.id);
+	const { data, isFetching } = useGetEmpleadoByIdQuery(empleado.id);
 	const [isDependenciaOpened, { toggle: toggleDependencia }] = useDisclosure(false);
 	const [isEdificioOpened, { toggle: toggleEdificio }] = useDisclosure(false);
 
@@ -66,7 +66,7 @@ export const ModalEmpleado = ({ empleado }: ModalEmpleadoProps) => {
 				))}
 			</Box>
 			{data?.dependencia ? <Divider /> : null}
-			{isLoading ? (
+			{isFetching ? (
 				<Center>
 					<Loader size='lg' />
 				</Center>

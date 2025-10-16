@@ -12,7 +12,7 @@ import { DependenciasBajaTable } from '../../components/DependenciasBajaTable/De
 export const DependenciasPage = () => {
 	const { useGetDependencias } = useDependencia();
 
-	const { data, isLoading } = useGetDependencias();
+	const { data, isFetching } = useGetDependencias();
 
 	const openCreateDependenciaModal = () =>
 		modals.open({
@@ -21,7 +21,7 @@ export const DependenciasPage = () => {
 			children: <FormCreateDependencia />,
 		});
 
-	if (isLoading) {
+	if (isFetching) {
 		return (
 			<Center style={{ minHeight: '90vh' }}>
 				<Loader size='lg' />

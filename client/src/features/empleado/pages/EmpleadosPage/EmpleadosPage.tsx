@@ -9,7 +9,7 @@ import { EmpleadosBajaTable } from '../../components/EmpleadosBajaTable/Empleado
 export const EmpleadosPage = () => {
 	const { useGetEmpleadosQuery } = useEmpleado();
 
-	const { data, isLoading } = useGetEmpleadosQuery();
+	const { data, isFetching } = useGetEmpleadosQuery();
 
 	const openCreateEmpleadoModal = () =>
 		modals.open({
@@ -18,7 +18,7 @@ export const EmpleadosPage = () => {
 			children: <FormCreateEmpleado />,
 		});
 
-	if (isLoading) {
+	if (isFetching) {
 		return (
 			<Center style={{ minHeight: '90vh' }}>
 				<Loader size='lg' />
