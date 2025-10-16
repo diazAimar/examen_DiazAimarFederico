@@ -8,8 +8,7 @@ const edificioRouter = Router();
 edificioRouter.get('/', edificioController.get);
 edificioRouter.get('/:id', edificioController.getById);
 edificioRouter.post('/', edificioController.post);
-edificioRouter.patch('/', edificioController.patch);
-edificioRouter.delete('/:id', edificioController.delete);
-edificioRouter.patch('/reactivar/:id', edificioController.reactivar);
+edificioRouter.patch('/:id', edificioController.patch);
+edificioRouter.patch('/:id/toggle', edificioController.toggle);
 
 export default edificioRouter;

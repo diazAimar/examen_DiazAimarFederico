@@ -1,0 +1,58 @@
+import Joi from 'joi';
+
+export interface ICreateEdificioSchema {
+	nombre: string;
+	calle: string;
+	numero: number;
+	piso: string;
+}
+
+export interface IUpdateEdificioSchema {
+	id: number;
+	nombre?: string;
+	calle?: string;
+	numero?: number;
+	piso?: string;
+}
+
+export const createEdificioSchema = Joi.object<ICreateEdificioSchema>({
+	nombre: Joi.string().required().messages({
+		'any.required': 'El nombre del edificio es requerido',
+		'string.empty': 'El nombre del edificio es requerido',
+	}),
+	calle: Joi.string().required().messages({
+		'any.required': 'La calle del edificio es requerida',
+		'string.empty': 'La calle del edificio es requerida',
+	}),
+	numero: Joi.number().required().integer().positive().messages({
+		'any.required': 'El número de calle del edificio es requerido',
+		'number.base': 'El número de calle del edificio debe ser un número',
+		'number.integer': 'El número de calle del edificio debe ser un número entero',
+		'number.positive': 'El número de calle del edificio debe ser positivo',
+	}),
+	piso: Joi.string().required().messages({
+		'any.required': 'El piso del edificio es requerido',
+		'string.empty': 'El piso del edificio es requerido',
+	}),
+});
+
+export const updateEdificioSchema = Joi.object<IUpdateEdificioSchema>({
+	id: Joi.number().required().messages({
+		'number.base': 'El id del edificio debe ser un numero entero positivo',
+		'number.empty': 'El id del edificio es requerido',
+	}),
+	nombre: Joi.string().optional().messages({
+		'string.empty': 'La calle del edificio es requerida',
+	}),
+	calle: Joi.string().optional().messages({
+		'string.empty': 'El nombre del empleado es requerido',
+	}),
+	numero: Joi.number().integer().positive().optional().messages({
+		'number.base': 'El número de calle del edificio debe ser un número',
+		'number.integer': 'El número de calle del edificio debe ser un número entero',
+		'number.positive': 'El número de calle del edificio debe ser positivo',
+	}),
+	piso: Joi.string().optional().messages({
+		'string.empty': 'El piso del edificio es requerido',
+	}),
+});

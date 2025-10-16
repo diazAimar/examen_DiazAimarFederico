@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router';
 import {
 	GET_DEPENDENCIA_BY_ID_QUERY_KEY,
 	GET_DEPENDENCIAS_QUERY_KEY,
+	GET_EDIFICIO_BY_ID_QUERY_KEY,
+	GET_EDIFICIOS_QUERY_KEY,
 	GET_EMPLEADO_BY_ID_QUERY_KEY,
 	GET_EMPLEADOS_QUERY_KEY,
 } from '../utils/consts';
@@ -210,6 +212,12 @@ export const useDependencia = () => {
 				queryClient.invalidateQueries({
 					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY],
 				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_EDIFICIOS_QUERY_KEY],
+				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_EDIFICIO_BY_ID_QUERY_KEY],
+				});
 				notifications.show({
 					message: `Dependencia ${
 						updatedDependencia.deleted_at === null ? 'reactivada' : 'dada de baja'
@@ -218,11 +226,16 @@ export const useDependencia = () => {
 				modals.close('toggle-dependencia');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				notifications.show({
-					message:
-						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
-					color: 'red',
-				});
+				if (error.response?.status !== 422) {
+					const errorMessage = error.response?.data.error;
+					notifications.show({
+						message:
+							typeof errorMessage === 'string'
+								? errorMessage
+								: `Ocurrió un error. Por favor, intente nuevamente`,
+						color: 'red',
+					});
+				}
 			},
 		});
 	};

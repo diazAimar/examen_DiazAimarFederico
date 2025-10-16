@@ -16,7 +16,7 @@ export class EdificioController {
 		try {
 			const em = RequestContext.getEntityManager()!;
 			const edificios = await em.findAll(Edificio, {
-				populate: ['dependencias' /* 'dependencias.empleados' */],
+				filters: { softDelete: false },
 			});
 			return sendResponse({ res: res, data: edificios });
 		} catch (error) {
@@ -45,12 +45,16 @@ export class EdificioController {
 			const edificio = await em.findOne(
 				Edificio,
 				{ id: req.params.id },
-				{ populate: ['dependencias'] }
+				{
+					populate: ['dependencias.empleados'],
+					filters: { softDelete: false },
+				}
 			);
 
 			if (edificio === null) {
 				return sendResponse({ res: res, error: 'edificio inexistente', status: 404 });
 			}
+
 			return sendResponse({ res: res, data: edificio });
 		} catch (error) {
 			return sendResponse({
@@ -85,8 +89,8 @@ export class EdificioController {
 			if (edificioByNombre !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe un edificio con ese nombre',
-					status: 409,
+					validationErrors: [{ key: 'nombre', message: 'Ya existe un edificio con ese nombre' }],
+					status: 422,
 				});
 			}
 
@@ -99,7 +103,16 @@ export class EdificioController {
 
 			await em.persistAndFlush(edificioNuevo);
 
-			return sendResponse({ res: res, data: edificioNuevo });
+			const edificioFormateado = await em.findOne(
+				Edificio,
+				{ id: edificioNuevo.id },
+				{
+					fields: ['*'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: edificioFormateado });
 		} catch (error) {
 			return sendResponse({
 				res: res,
@@ -109,11 +122,13 @@ export class EdificioController {
 		}
 	};
 
-	patch = async (req: Request<{}, {}, IUpdateEdificioSchema>, res: Response) => {
+	patch = async (req: Request<IIdParamSchema, {}, IUpdateEdificioSchema>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
 
-			const { id, nombre, calle, numero, piso } = req.body;
+			const { nombre, calle, numero, piso } = req.body;
+
+			const { id } = req.params;
 
 			const { error, value } = await updateEdificioSchema.validate({
 				id,
@@ -141,8 +156,8 @@ export class EdificioController {
 			if (edificioByNombre !== null) {
 				return sendResponse({
 					res: res,
-					error: 'Ya existe un edificio con ese nombre',
-					status: 409,
+					validationErrors: [{ key: 'nombre', message: 'Ya existe un edificio con ese nombre' }],
+					status: 422,
 				});
 			}
 
@@ -155,7 +170,16 @@ export class EdificioController {
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: edificio });
+			const edificioFormateado = await em.findOne(
+				Edificio,
+				{ id: id },
+				{
+					fields: ['*'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: edificioFormateado });
 		} catch (error) {
 			return sendResponse({
 				res: res,
@@ -165,53 +189,13 @@ export class EdificioController {
 		}
 	};
 
-	delete = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
+	toggle = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
 		try {
 			const em = RequestContext.getEntityManager()!;
-
 			const { id } = req.params;
 
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
-
-			const edificio = await em.findOne(Edificio, { id: value.id });
-
-			if (edificio === null) {
-				return sendResponse({ res: res, error: 'Edificio inexistente', status: 404 });
-			}
-
-			edificio.deleted_at = new Date();
-
-			await em.flush();
-
-			return sendResponse({ res: res, data: 'Edificio eliminada con exito' });
-		} catch (error) {
-			return sendResponse({
-				res: res,
-				error: `Ocurrió un error inesperado al eliminar el edificio. Por favor, intente nuevamente. Error: ${error}`,
-				status: 500,
-			});
-		}
-	};
-
-	reactivar = async (req: Request<IIdParamSchema, {}, {}>, res: Response) => {
-		try {
-			const em = RequestContext.getEntityManager()!;
-
-			const { id } = req.params;
-
-			const { error, value } = await idParamSchema.validate({
-				id,
-			});
-
-			if (error) {
-				return handleValidationErrors(res, error);
-			}
+			const { error, value } = await idParamSchema.validate({ id });
+			if (error) return handleValidationErrors(res, error);
 
 			const edificio = await em.findOne(
 				Edificio,
@@ -219,18 +203,35 @@ export class EdificioController {
 				{ filters: { softDelete: false } }
 			);
 
-			if (edificio === null) {
-				return sendResponse({ res: res, error: 'Edificio inexistente', status: 404 });
+			if (!edificio) {
+				return sendResponse({
+					res,
+					error: 'Edificio inexistente',
+					status: 404,
+				});
 			}
 
-			edificio.deleted_at = null;
+			if (edificio.deleted_at) {
+				edificio.deleted_at = null;
+			} else {
+				edificio.deleted_at = new Date();
+			}
 
 			await em.flush();
 
-			return sendResponse({ res: res, data: 'Edificio reactivado con exito' });
+			const edificioFormateado = await em.findOne(
+				Edificio,
+				{ id: id },
+				{
+					fields: ['*'],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: edificioFormateado });
 		} catch (error) {
 			return sendResponse({
-				res: res,
+				res,
 				error: `Ocurrió un error inesperado. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
