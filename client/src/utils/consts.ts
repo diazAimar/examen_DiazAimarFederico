@@ -6,3 +6,5 @@ export const GET_DEPENDENCIA_BY_ID_QUERY_KEY = 'getDependenciasById';
 
 export const GET_EDIFICIOS_QUERY_KEY = 'getEdificios';
 export const GET_EDIFICIO_BY_ID_QUERY_KEY = 'getEdificiosById';
+
+export const GET_HISTORIAL_TRASLADOS_QUERY_KEY = 'getHistorialTraslados'

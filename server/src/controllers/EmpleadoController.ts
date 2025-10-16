@@ -142,6 +142,16 @@ export class EmpleadoController {
 
 			await em.persistAndFlush(empleadoNuevo);
 
+			if (dependencia) {
+				const nuevoTraslado = await em.create(HistorialTraslado, {
+					empleado: empleadoNuevo,
+					dependencia_destino: dependencia,
+					dependencia_origen: null,
+				});
+
+				await em.persistAndFlush(nuevoTraslado);
+			}
+
 			const empleadoFormateado = await em.findOne(
 				Empleado,
 				{ id: empleadoNuevo.id },
@@ -338,7 +348,11 @@ export class EmpleadoController {
 				return handleValidationErrors(res, error);
 			}
 
-			const empleado = await em.findOne(Empleado, { id: id }, { filters: { softDelete: false } });
+			const empleado = await em.findOne(
+				Empleado,
+				{ id: id },
+				{ populate: ['dependencia'], filters: { softDelete: false } }
+			);
 
 			if (empleado === null) {
 				return sendResponse({
@@ -349,8 +363,18 @@ export class EmpleadoController {
 			}
 
 			if (value.dependencia_id === null) {
+				const dependenciaActual = empleado.dependencia;
+
 				em.assign(empleado, { dependencia: null });
 				await em.persistAndFlush(empleado);
+
+				const nuevoTraslado = await em.create(HistorialTraslado, {
+					empleado: empleado,
+					dependencia_destino: null,
+					dependencia_origen: dependenciaActual ?? null,
+				});
+
+				await em.persistAndFlush(nuevoTraslado);
 
 				const empleadoFormateado = await em.findOne(
 					Empleado,
@@ -403,6 +427,12 @@ export class EmpleadoController {
 						dependencia_origen: dependenciaOrigen,
 					});
 				}
+			} else {
+				nuevoTraslado = await em.create(HistorialTraslado, {
+					empleado: empleado,
+					dependencia_destino: dependenciaDestino,
+					dependencia_origen: null,
+				});
 			}
 
 			em.assign(empleado, {

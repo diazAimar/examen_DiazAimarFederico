@@ -19,11 +19,11 @@ export class HistorialTraslado {
 	@ManyToOne()
 	empleado!: Empleado;
 
-	@ManyToOne()
-	dependencia_origen!: Dependencia;
+	@ManyToOne({ nullable: true })
+	dependencia_origen: Dependencia | null;
 
-	@ManyToOne()
-	dependencia_destino!: Dependencia;
+	@ManyToOne({ nullable: true })
+	dependencia_destino: Dependencia | null;
 
 	/* created_at */
 	@Property()
