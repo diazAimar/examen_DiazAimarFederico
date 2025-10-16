@@ -7,6 +7,7 @@ interface CustomDataTableProps<T> {
 	noRecordsText?: string;
 	minHeight?: number;
 	pageSize?: number;
+	rowExpansion?: any;
 }
 
 const PAGE_SIZES = [5, 10, 20, 40];
@@ -16,6 +17,7 @@ export const CustomDataTable = <T,>({
 	noRecordsText,
 	columns,
 	minHeight = 150,
+	rowExpansion = null,
 }: CustomDataTableProps<T>) => {
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(PAGE_SIZES[1]);
@@ -33,6 +35,7 @@ export const CustomDataTable = <T,>({
 
 	return (
 		<DataTable
+			rowExpansion={rowExpansion}
 			records={paginatedRecords}
 			totalRecords={records.length}
 			recordsPerPageOptions={PAGE_SIZES}
@@ -46,7 +49,7 @@ export const CustomDataTable = <T,>({
 			withTableBorder
 			borderRadius='sm'
 			minHeight={minHeight}
-			scrollAreaProps={{ type: 'always' }}
+			highlightOnHover
 		/>
 	);
 };
