@@ -9,7 +9,7 @@ import type { HistorialTrasladoDTO } from '../interfaces/historial-traslado/hist
 const historialTrasladoApi = {
 	get: async () => {
 		const response = await axiosInstance.get<ApiResponse<HistorialTrasladoDTO[] | []>>(
-			'/historial-traslados/'
+			'/historial_traslados/'
 		);
 		return response.data.data ?? [];
 	},

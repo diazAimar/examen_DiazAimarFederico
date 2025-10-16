@@ -29,7 +29,7 @@ const bootstrap = async () => {
 	app.use('/api/empleados/', empleadoRouter);
 	app.use('/api/dependencias/', dependenciaRouter);
 	app.use('/api/edificios/', edificioRouter);
-	app.use('/api/historial-traslados/', historialTrasladoRouter);
+	app.use('/api/historial_traslados/', historialTrasladoRouter);
 
 	app.listen(port, () => {
 		console.log(`App levantada en puerto ${port}`);
