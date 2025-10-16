@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
 import { useNavigate } from 'react-router';
-import { GET_EMPLEADO_BY_ID_QUERY_KEY, GET_EMPLEADOS_QUERY_KEY } from '../utils/consts';
+import {
+	GET_DEPENDENCIA_BY_ID_QUERY_KEY,
+	GET_EMPLEADO_BY_ID_QUERY_KEY,
+	GET_EMPLEADOS_QUERY_KEY,
+} from '../utils/consts';
 import type { ApiResponse } from '../interfaces/api-response';
 import type { EmpleadoListDTO } from '../interfaces/empleados/get-empleados';
 import type { AxiosError } from 'axios';
@@ -85,11 +89,16 @@ export const useEmpleado = () => {
 				modals.close('form-create-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				notifications.show({
-					message:
-						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
-					color: 'red',
-				});
+				if (error.response?.status !== 422) {
+					const errorMessage = error.response?.data.error;
+					notifications.show({
+						message:
+							typeof errorMessage === 'string'
+								? errorMessage
+								: `Ocurrió un error. Por favor, intente nuevamente`,
+						color: 'red',
+					});
+				}
 			},
 		});
 	};
@@ -139,6 +148,9 @@ export const useEmpleado = () => {
 				queryClient.invalidateQueries({
 					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
 				});
+				queryClient.invalidateQueries({
+					queryKey: [GET_DEPENDENCIA_BY_ID_QUERY_KEY, updatedEmpleado?.dependencia?.id],
+				});
 				notifications.show({
 					message: `Empleado ${
 						updatedEmpleado.dependencia === null ? 'eliminado de ' : 'asociado a '
@@ -147,11 +159,16 @@ export const useEmpleado = () => {
 				modals.close('form-asociar-dependencia-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				notifications.show({
-					message:
-						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
-					color: 'red',
-				});
+				if (error.response?.status !== 422) {
+					const errorMessage = error.response?.data.error;
+					notifications.show({
+						message:
+							typeof errorMessage === 'string'
+								? errorMessage
+								: `Ocurrió un error. Por favor, intente nuevamente`,
+						color: 'red',
+					});
+				}
 			},
 		});
 	};
@@ -161,7 +178,6 @@ export const useEmpleado = () => {
 			mutationFn: empleadoApi.toggle,
 			onSuccess: (response) => {
 				const updatedEmpleado = response.data.data;
-				console.log(updatedEmpleado);
 				if (!updatedEmpleado) return;
 				queryClient.setQueryData<EmpleadoListDTO[]>([GET_EMPLEADOS_QUERY_KEY], (oldData) => {
 					if (!oldData) return [updatedEmpleado];
@@ -180,11 +196,16 @@ export const useEmpleado = () => {
 				modals.close('dar-de-baja-empleado');
 			},
 			onError: (error: AxiosError<ApiResponse<string>>) => {
-				notifications.show({
-					message:
-						typeof error === 'string' ? error : `Ocurrió un error. Por favor, intente nuevamente`,
-					color: 'red',
-				});
+				if (error.response?.status !== 422) {
+					const errorMessage = error.response?.data.error;
+					notifications.show({
+						message:
+							typeof errorMessage === 'string'
+								? errorMessage
+								: `Ocurrió un error. Por favor, intente nuevamente`,
+						color: 'red',
+					});
+				}
 			},
 		});
 	};
