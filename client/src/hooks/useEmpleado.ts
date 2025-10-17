@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
 import { useNavigate } from 'react-router';
 import {
-	GET_DEPENDENCIA_BY_ID_QUERY_KEY,
 	GET_EMPLEADO_BY_ID_QUERY_KEY,
 	GET_EMPLEADOS_BY_DEPENDENCIA_QUERY_KEY,
 	GET_EMPLEADOS_BY_EDIFICIO_QUERY_KEY,
@@ -160,10 +159,9 @@ export const useEmpleado = () => {
 					);
 				});
 				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_DEPENDENCIA_BY_ID_QUERY_KEY, updatedEmpleado?.dependencia?.id],
+					predicate: (query) => {
+						return query.queryKey[0] === GET_EMPLEADOS_QUERY_KEY ? false : true;
+					},
 				});
 				notifications.show({
 					message: `Empleado ${
@@ -200,7 +198,9 @@ export const useEmpleado = () => {
 					);
 				});
 				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY, updatedEmpleado.id],
+					predicate: (query) => {
+						return query.queryKey[0] === GET_EMPLEADOS_QUERY_KEY ? false : true;
+					},
 				});
 				notifications.show({
 					message: `Empleado ${

@@ -1,14 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
 import { useNavigate } from 'react-router';
-import {
-	GET_DEPENDENCIA_BY_ID_QUERY_KEY,
-	GET_DEPENDENCIAS_QUERY_KEY,
-	GET_EDIFICIO_BY_ID_QUERY_KEY,
-	GET_EDIFICIOS_QUERY_KEY,
-	GET_EMPLEADO_BY_ID_QUERY_KEY,
-	GET_EMPLEADOS_QUERY_KEY,
-} from '../utils/consts';
+import { GET_EDIFICIO_BY_ID_QUERY_KEY, GET_EDIFICIOS_QUERY_KEY } from '../utils/consts';
 import type { ApiResponse } from '../interfaces/api-response';
 import type { AxiosError } from 'axios';
 import type { EdificioListDTO } from '../interfaces/edificios/get-edificios';
@@ -111,19 +104,9 @@ export const useEdificio = () => {
 					);
 				});
 				queryClient.invalidateQueries({
-					queryKey: [GET_EDIFICIO_BY_ID_QUERY_KEY, updatedEdificio.id],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADOS_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_DEPENDENCIAS_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_DEPENDENCIA_BY_ID_QUERY_KEY],
+					predicate: (query) => {
+						return query.queryKey[0] === GET_EDIFICIOS_QUERY_KEY ? false : true;
+					},
 				});
 				notifications.show({
 					message: `Edificio editado correctamente`,
@@ -158,19 +141,9 @@ export const useEdificio = () => {
 					);
 				});
 				queryClient.invalidateQueries({
-					queryKey: [GET_EDIFICIO_BY_ID_QUERY_KEY, updatedEdificio.id],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADOS_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_EMPLEADO_BY_ID_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_DEPENDENCIAS_QUERY_KEY],
-				});
-				queryClient.invalidateQueries({
-					queryKey: [GET_DEPENDENCIA_BY_ID_QUERY_KEY],
+					predicate: (query) => {
+						return query.queryKey[0] === GET_EDIFICIOS_QUERY_KEY ? false : true;
+					},
 				});
 				notifications.show({
 					message: `Edificio ${
