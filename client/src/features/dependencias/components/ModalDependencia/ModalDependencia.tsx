@@ -16,6 +16,9 @@ import { useDisclosure } from '@mantine/hooks';
 import { DataTable } from 'mantine-datatable';
 import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get-dependencias';
 import { useDependencia } from '../../../../hooks/useDependencias';
+import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
+import { createColumnHelper } from '@tanstack/react-table';
+import type { EmpleadoDTO } from '../../../../interfaces/empleados/empleado';
 
 interface ModalDependenciaProps {
 	dependencia: DependenciaListDTO;
@@ -42,6 +45,20 @@ export const ModalDependencia = ({ dependencia }: ModalDependenciaProps) => {
 			label: 'Baja',
 			value: dependencia.deleted_at ? new Date(dependencia.deleted_at).toLocaleString() : '-',
 		},
+	];
+
+	const columnHelper = createColumnHelper<EmpleadoDTO>();
+
+	const columns = [
+		columnHelper.accessor('id', {
+			header: 'ID',
+		}),
+		columnHelper.accessor('nombre', {
+			header: 'Nombre',
+		}),
+		columnHelper.accessor('apellido', {
+			header: 'Apellido',
+		}),
 	];
 
 	return (
@@ -83,19 +100,9 @@ export const ModalDependencia = ({ dependencia }: ModalDependenciaProps) => {
 					<Divider />
 					<Box>
 						<Text mb={4}>Empleados: </Text>
-						<DataTable
-							withTableBorder
-							borderRadius='sm'
-							height={350}
-							scrollAreaProps={{ type: 'always' }}
-							noHeader={data.empleados.length > 0 ? false : true}
-							columns={[
-								{ accessor: 'id', hidden: true },
-								{ accessor: 'nombre', title: 'Nombre' },
-								{ accessor: 'apellido', title: 'Apellido' },
-							]}
-							records={data.empleados.length > 0 ? data.empleados : []}
-							noRecordsText={`No se encontraron empleados asociados a la dependencia`}
+						<TanstackDataTable
+							data={data.empleados.length > 0 ? data.empleados : []}
+							columns={columns}
 						/>
 					</Box>
 				</>

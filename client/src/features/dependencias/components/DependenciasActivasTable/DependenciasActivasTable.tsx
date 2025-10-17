@@ -9,6 +9,8 @@ import { CustomFilterInput } from '../../../../components/CustomFilterInput/Cust
 import { FormUpdateDependencia } from '../../forms/FormUpdateDependencia/FormUpdateDependencia';
 import { FormAsociarEdificio } from '../../forms/FormAsociarEdificio/FormAsociarEdificio';
 import { ToggleAltaBaja } from '../ToggleAltaBajaDependencia/ToggleAltaBajaDependencia';
+import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
+import { createColumnHelper } from '@tanstack/react-table';
 
 interface DependenciaTableProps {
 	records: DependenciaListDTO[];
@@ -55,79 +57,72 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 		return records.filter(({ nombre }) => nombre.toLowerCase().includes(query));
 	}, [records, finalDependenciaQuery]);
 
-	const columns = useMemo(
-		() => [
-			{ accessor: 'id', hidden: true },
-			{
-				accessor: 'nombre',
-				filter: (
-					<CustomFilterInput
-						label='Dependencias por nombre'
-						placeholder='Buscar dependencias'
-						onDebouncedChange={setFinalDependenciasQuery}
-					/>
-				),
-				filtering: finalDependenciaQuery !== '',
-			},
-			{ accessor: 'numero_de_oficina', title: 'Número de oficina' },
-			{ accessor: 'edificio.nombre', title: 'Edificio' },
-			{
-				accessor: 'created_at',
-				title: 'Alta',
-				render: (dependencia: DependenciaListDTO) =>
-					new Date(dependencia.created_at).toLocaleDateString(),
-			},
-			{
-				accessor: 'acciones',
-				width: 200,
-				render: (dependencia: DependenciaListDTO) => {
-					return (
-						<Flex gap={8}>
-							<Tooltip label='Ver' withArrow position='top-start'>
-								<ActionIcon variant='filled' onClick={() => openDependenciaModal(dependencia)}>
-									<EyeIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={`Editar`} withArrow position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color='yellow'
-									onClick={() => openUpdateDependenciaModal(dependencia)}
-								>
-									<PencilIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={`Asociar Edificio`} position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color='orange'
-									onClick={() => openAsociarEdificioModal(dependencia)}
-								>
-									<SwapIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-							<Tooltip label={'Dar de baja'} position='top-start'>
-								<ActionIcon
-									variant='filled'
-									color={'red'}
-									onClick={() => openToggleAltaBajaModal(dependencia)}
-								>
-									<TrashIcon size='1.2rem' />
-								</ActionIcon>
-							</Tooltip>
-						</Flex>
-					);
-				},
-			},
-		],
-		[finalDependenciaQuery]
-	);
+	const columnHelper = createColumnHelper<DependenciaListDTO>();
 
-	return (
-		<CustomDataTable
-			records={filteredRecords}
-			noRecordsText='No se encontraron dependencias activas'
-			columns={columns}
-		/>
-	);
+	const columns = [
+		columnHelper.accessor('id', {
+			header: 'ID',
+		}),
+		columnHelper.accessor('nombre', {
+			header: 'Nombre',
+		}),
+		columnHelper.accessor('numero_de_oficina', {
+			header: 'Número de oficina',
+		}),
+		columnHelper.accessor('edificio.nombre', {
+			header: 'Edificio',
+		}),
+		columnHelper.accessor('created_at', {
+			header: 'Alta',
+			cell: (info) => new Date(info.getValue()).toLocaleDateString(),
+			enableSorting: false,
+			enableColumnFilter: false,
+		}),
+		columnHelper.display({
+			id: 'acciones',
+			header: 'Acciones',
+			size: 200,
+			cell: ({ row }) => {
+				const dependencia = row.original;
+				return (
+					<Flex gap={8}>
+						<Tooltip label='Ver' withArrow position='top-start'>
+							<ActionIcon variant='filled' onClick={() => openDependenciaModal(dependencia)}>
+								<EyeIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+						<Tooltip label={`Editar`} withArrow position='top-start'>
+							<ActionIcon
+								variant='filled'
+								color='yellow'
+								onClick={() => openUpdateDependenciaModal(dependencia)}
+							>
+								<PencilIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+						<Tooltip label={`Asociar Edificio`} position='top-start'>
+							<ActionIcon
+								variant='filled'
+								color='orange'
+								onClick={() => openAsociarEdificioModal(dependencia)}
+							>
+								<SwapIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+						<Tooltip label={'Dar de baja'} position='top-start'>
+							<ActionIcon
+								variant='filled'
+								color={'red'}
+								onClick={() => openToggleAltaBajaModal(dependencia)}
+							>
+								<TrashIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+					</Flex>
+				);
+			},
+		}),
+	];
+
+	return <TanstackDataTable data={records} columns={columns} />;
 };

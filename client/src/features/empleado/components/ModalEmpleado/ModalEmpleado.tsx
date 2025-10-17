@@ -1,21 +1,11 @@
-import {
-	ActionIcon,
-	Box,
-	Button,
-	Center,
-	Collapse,
-	Divider,
-	Flex,
-	Loader,
-	Space,
-	Stack,
-	Text,
-} from '@mantine/core';
+import { ActionIcon, Box, Center, Collapse, Divider, Loader, Stack, Text } from '@mantine/core';
 import { useEmpleado } from '../../../../hooks/useEmpleado';
 import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { useDisclosure } from '@mantine/hooks';
-import { DataTable } from 'mantine-datatable';
+import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
+import { createColumnHelper } from '@tanstack/react-table';
+import type { HistorialTrasladoDTO } from '../../../../interfaces/historial-traslado/historial-traslado';
 
 interface ModalEmpleadoProps {
 	empleado: EmpleadoListDTO;
@@ -25,6 +15,8 @@ export const ModalEmpleado = ({ empleado }: ModalEmpleadoProps) => {
 	const { data, isFetching } = useGetEmpleadoByIdQuery(empleado.id);
 	const [isDependenciaOpened, { toggle: toggleDependencia }] = useDisclosure(false);
 	const [isEdificioOpened, { toggle: toggleEdificio }] = useDisclosure(false);
+
+	const columnHelper = createColumnHelper<HistorialTrasladoDTO>();
 
 	const listItems = [
 		{
@@ -51,6 +43,27 @@ export const ModalEmpleado = ({ empleado }: ModalEmpleadoProps) => {
 			label: 'Baja',
 			value: empleado.deleted_at ? new Date(empleado.deleted_at).toLocaleString() : '-',
 		},
+	];
+
+	const columns = [
+		columnHelper.accessor('id', {
+			header: 'ID',
+		}),
+
+		columnHelper.accessor('created_at', {
+			header: 'Fecha de traslado',
+			enableSorting: false,
+			enableColumnFilter: false,
+			cell: (info) => new Date(info.getValue()).toLocaleDateString(),
+		}),
+
+		columnHelper.accessor('dependencia_origen.nombre', {
+			header: 'Dependencia de Origen',
+		}),
+
+		columnHelper.accessor('dependencia_destino.nombre', {
+			header: 'Dependencia de Destino',
+		}),
 	];
 
 	return (
@@ -117,24 +130,9 @@ export const ModalEmpleado = ({ empleado }: ModalEmpleadoProps) => {
 					<Divider />
 					<Box>
 						<Text mb={4}>Historial de traslados: </Text>
-						<DataTable
-							withTableBorder
-							borderRadius='sm'
-							minHeight={150}
-							scrollAreaProps={{ type: 'always' }}
-							noHeader={data.historialTraslados.length > 0 ? false : true}
-							columns={[
-								{ accessor: 'id', hidden: true },
-								{
-									accessor: 'created_at',
-									title: 'Fecha de traslado',
-									render: (traslado) => new Date(traslado.created_at).toLocaleDateString(),
-								},
-								{ accessor: 'dependencia_origen.nombre', title: 'Dependencia de Origen' },
-								{ accessor: 'dependencia_destino.nombre', title: 'Dependencia de Destino' },
-							]}
-							records={data.historialTraslados.length > 0 ? data.historialTraslados : []}
-							noRecordsText={`No se encontraron traslados para ${data.nombre} ${data.apellido}`}
+						<TanstackDataTable
+							columns={columns}
+							data={data.historialTraslados.length > 0 ? data.historialTraslados : []}
 						/>
 					</Box>
 				</>

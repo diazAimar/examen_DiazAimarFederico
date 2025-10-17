@@ -3,6 +3,8 @@ import type { EdificioListDTO } from '../../../../interfaces/edificios/get-edifi
 import { useEdificio } from '../../../../hooks/useEdificio';
 import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
 import type { DependenciaDTO } from '../../../../interfaces/dependencias/dependencia';
+import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
+import { createColumnHelper } from '@tanstack/react-table';
 
 interface ModalEdificioProps {
 	edificio: EdificioListDTO;
@@ -38,6 +40,40 @@ export const ModalEdificio = ({ edificio }: ModalEdificioProps) => {
 		},
 	];
 
+	const columnHelper = createColumnHelper<DependenciaDTO>();
+
+	const columns = [
+		columnHelper.accessor('id', {
+			header: 'ID',
+		}),
+		columnHelper.accessor('nombre', {
+			header: 'Nombre',
+		}),
+		columnHelper.accessor('numero_de_oficina', {
+			header: 'Número de oficina',
+		}),
+		columnHelper.display({
+			id: 'empleados',
+			header: 'Empleados',
+			cell: ({ row }) => {
+				const empleados = row.original.empleados;
+				return (
+					<Box component='ul' m={0} p={0} style={{ overflow: 'auto' }} mah={100}>
+						{empleados?.length && empleados.length > 0 ? (
+							empleados?.map((e, idx) => (
+								<li key={idx}>
+									{e.nombre} {e.apellido}.
+								</li>
+							))
+						) : (
+							<li>Sin empleados</li>
+						)}
+					</Box>
+				);
+			},
+		}),
+	];
+
 	return (
 		<Stack gap={16}>
 			<Box>
@@ -59,43 +95,9 @@ export const ModalEdificio = ({ edificio }: ModalEdificioProps) => {
 					{data.dependencias ? (
 						<Box>
 							<Text style={{ display: 'flex', alignItems: 'center' }}>Dependencias asociadas:</Text>
-							<CustomDataTable
-								records={data.dependencias.length > 0 ? data.dependencias : []}
-								noRecordsText={`No se encontraron dependencias asociadas al edificio`}
-								columns={[
-									{ accessor: 'id', hidden: true },
-									{ accessor: 'nombre', title: 'Nombre' },
-									{ accessor: 'numero_de_oficina', title: 'Número de oficina' },
-									{
-										accessor: 'empleados',
-										title: 'Empleados',
-										render: (dependencia) => dependencia.empleados?.length,
-									},
-								]}
-								rowExpansion={{
-									allowMultiple: true,
-									content: (dependencia: { record: DependenciaDTO }) => {
-										if (
-											!dependencia.record?.empleados?.length ||
-											dependencia.record?.empleados?.length < 1
-										) {
-											return <Text p={8}>No hay empleados en esta dependencia</Text>;
-										} else {
-											return (
-												<Box p={8}>
-													<Text fw='bold'>Empleados:</Text>
-													<List>
-														{dependencia.record.empleados.map((empleado) => (
-															<List.Item>
-																{empleado.nombre} {empleado.apellido} (legajo {empleado.legajo}){' '}
-															</List.Item>
-														))}
-													</List>
-												</Box>
-											);
-										}
-									},
-								}}
+							<TanstackDataTable
+								data={data.dependencias.length > 0 ? data.dependencias : []}
+								columns={columns}
 							/>
 						</Box>
 					) : null}

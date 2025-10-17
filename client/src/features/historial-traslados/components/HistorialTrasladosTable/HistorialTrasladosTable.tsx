@@ -1,13 +1,3 @@
-import { DataTable } from 'mantine-datatable';
-import { ActionIcon, Flex, Tooltip } from '@mantine/core';
-import {
-	ArrowCounterClockwiseIcon,
-	EyeIcon,
-	PencilIcon,
-	SwapIcon,
-	TrashIcon,
-} from '@phosphor-icons/react';
-import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
 import type { HistorialTrasladoDTO } from '../../../../interfaces/historial-traslado/historial-traslado';
 import { createColumnHelper } from '@tanstack/react-table';
 import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
@@ -24,7 +14,6 @@ export const HistorialTrasladosTable = ({ records }: HistorialTrasladosTableProp
 			header: 'ID',
 			enableHiding: true,
 			cell: (info) => info.getValue(),
-			enableColumnFilter: false, // No filter for ID
 		}),
 		columnHelper.accessor('empleado.nombre', {
 			header: 'Nombre',
@@ -47,39 +36,19 @@ export const HistorialTrasladosTable = ({ records }: HistorialTrasladosTableProp
 			cell: (info) => info.getValue() ?? '',
 			enableSorting: true,
 		}),
+
+		columnHelper.accessor((row) => row.created_at, {
+			id: 'created_at',
+			header: 'Fecha',
+			cell: (info) => {
+				const value = info.getValue() as string;
+				const fecha = new Date(value);
+				return fecha ? fecha.toLocaleDateString() : '';
+			},
+			enableSorting: false,
+			enableColumnFilter: false,
+		}),
 	];
 
-	return (
-		<>
-			<TanstackDataTable data={records} columns={columns} />
-			{/* 	<CustomDataTable
-			records={records}
-			noRecordsText='No se encontraron traslados'
-			columns={[
-				{ accessor: 'id', hidden: true },
-				{
-					accessor: 'empleado',
-					title: 'Empleado',
-					render: (historialTraslado) =>
-						historialTraslado.empleado?.nombre + ' ' + historialTraslado.empleado?.apellido,
-				},
-				{
-					accessor: 'dependencia_origen',
-					title: 'Dependencia Origen',
-					render: (historialTraslado) => historialTraslado.dependencia_origen?.nombre ?? '',
-				},
-				{
-					accessor: 'dependencia_destino',
-					title: 'Dependencia Destino',
-					render: (historialTraslado) => historialTraslado.dependencia_destino?.nombre ?? '',
-				},
-				{
-					accessor: 'created_at',
-					title: 'Fecha de traslado',
-					render: (empleado) => new Date(empleado.created_at).toLocaleDateString(),
-				},
-			]}
-		/> */}
-		</>
-	);
+	return <TanstackDataTable data={records} columns={columns} />;
 };

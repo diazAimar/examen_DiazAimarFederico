@@ -11,6 +11,8 @@ import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get
 import { modals } from '@mantine/modals';
 import { ModalDependencia } from '../ModalDependencia/ModalDependencia';
 import { ToggleAltaBaja } from '../ToggleAltaBajaDependencia/ToggleAltaBajaDependencia';
+import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
+import { createColumnHelper } from '@tanstack/react-table';
 
 interface DependenciaTableProps {
 	records: DependenciaListDTO[];
@@ -32,56 +34,59 @@ export const DependenciasBajaTable = ({ records }: DependenciaTableProps) => {
 			children: <ToggleAltaBaja dependencia={dependencia} />,
 		});
 
-	return (
-		<DataTable
-			records={records}
-			noRecordsText='No se encontraron dependencias dadas de baja'
-			withTableBorder
-			borderRadius='sm'
-			minHeight={150}
-			height={350}
-			columns={[
-				{ accessor: 'id', hidden: true },
-				{ accessor: 'nombre' },
-				{ accessor: 'numero_de_oficina', title: 'Número de oficina' },
-				{ accessor: 'edificio.nombre', title: 'Edificio' },
-				{
-					accessor: 'created_at',
-					title: 'Alta',
-					render: (dependencia) => new Date(dependencia.created_at).toLocaleDateString(),
-				},
-				{
-					accessor: 'deleted_at',
-					title: 'Baja',
-					render: (dependencia) =>
-						dependencia.deleted_at ? new Date(dependencia.deleted_at).toLocaleDateString() : '',
-				},
-				{
-					accessor: 'acciones',
-					width: 200,
-					render: (dependencia) => {
-						return (
-							<Flex gap={8}>
-								<Tooltip label='Ver' withArrow position='top-start'>
-									<ActionIcon variant='filled' onClick={() => openDependenciaModal(dependencia)}>
-										<EyeIcon size='1.2rem' />
-									</ActionIcon>
-								</Tooltip>
+	const columnHelper = createColumnHelper<DependenciaListDTO>();
 
-								<Tooltip label={'Reactivar'} position='top-start'>
-									<ActionIcon
-										variant='filled'
-										color='gray'
-										onClick={() => openToggleAltaBajaModal(dependencia)}
-									>
-										<ArrowCounterClockwiseIcon size='1.2rem' />
-									</ActionIcon>
-								</Tooltip>
-							</Flex>
-						);
-					},
-				},
-			]}
-		/>
-	);
+	const columns = [
+		columnHelper.accessor('id', {
+			header: 'ID',
+		}),
+		columnHelper.accessor('nombre', {
+			header: 'Nombre',
+		}),
+		columnHelper.accessor('numero_de_oficina', {
+			header: 'Número de oficina',
+		}),
+		columnHelper.accessor('edificio.nombre', {
+			header: 'Edificio',
+		}),
+		columnHelper.accessor('deleted_at', {
+			header: 'Baja',
+			cell: (info) => {
+				const value = info.getValue() as string;
+				const fecha = new Date(value);
+				return fecha ? fecha.toLocaleDateString() : '';
+			},
+			enableSorting: false,
+			enableColumnFilter: false,
+		}),
+		columnHelper.display({
+			id: 'acciones',
+			header: 'Acciones',
+			size: 200,
+			cell: ({ row }) => {
+				const dependencia = row.original;
+				return (
+					<Flex gap={8}>
+						<Tooltip label='Ver' withArrow position='top-start'>
+							<ActionIcon variant='filled' onClick={() => openDependenciaModal(dependencia)}>
+								<EyeIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+
+						<Tooltip label={'Reactivar'} position='top-start'>
+							<ActionIcon
+								variant='filled'
+								color='gray'
+								onClick={() => openToggleAltaBajaModal(dependencia)}
+							>
+								<ArrowCounterClockwiseIcon size='1.2rem' />
+							</ActionIcon>
+						</Tooltip>
+					</Flex>
+				);
+			},
+		}),
+	];
+
+	return <TanstackDataTable data={records} columns={columns} />;
 };
