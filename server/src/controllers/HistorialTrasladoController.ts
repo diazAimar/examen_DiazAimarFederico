@@ -13,6 +13,7 @@ export class HistorialTrasladoController {
 				{
 					populate: ['empleado', 'dependencia_origen', 'dependencia_destino'],
 					orderBy: { created_at: 'DESC' },
+					filters: { softDelete: false },
 				}
 			);
 			return sendResponse({ res: res, data: historialTraslados });
