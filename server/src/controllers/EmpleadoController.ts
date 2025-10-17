@@ -12,8 +12,16 @@ import {
 } from '../schemas/empleado.schema';
 import { handleValidationErrors } from '../utils/handleValidationErrors';
 import { Dependencia } from '../models/Dependencia';
-import { idParamSchema, IIdParamSchema } from '../schemas/shared.schema';
+import {
+	idDependenciaParamSchema,
+	idEdificioParamSchema,
+	idParamSchema,
+	IIdDependenciaParamSchema,
+	IIdEdificioParamSchema,
+	IIdParamSchema,
+} from '../schemas/shared.schema';
 import { HistorialTraslado } from '../models/HistorialTraslado';
+import { Edificio } from '../models/Edificio';
 
 export class EmpleadoController {
 	get = async (req: Request, res: Response) => {
@@ -458,6 +466,104 @@ export class EmpleadoController {
 			);
 
 			return sendResponse({ res: res, data: empleadoFormateado });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	getByDependencia = async (req: Request<IIdDependenciaParamSchema, {}, {}>, res: Response) => {
+		const em = RequestContext.getEntityManager()!;
+
+		const { dependenciaId } = req.params;
+
+		const { error, value } = await idDependenciaParamSchema.validate({ dependenciaId });
+		if (error) return handleValidationErrors(res, error);
+
+		try {
+			const dependencia = await em.findOne(
+				Dependencia,
+				{ id: dependenciaId },
+				{ filters: { softDelete: false } }
+			);
+
+			if (dependencia === null) {
+				return sendResponse({ res: res, error: 'Dependencia inexistente', status: 404 });
+			}
+
+			const empleadosByDependencia = await em.find(
+				Empleado,
+				{
+					dependencia: dependencia,
+				},
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: empleadosByDependencia });
+		} catch (error) {
+			return sendResponse({
+				res: res,
+				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				status: 500,
+			});
+		}
+	};
+
+	getByEdificio = async (req: Request<IIdEdificioParamSchema, {}, {}>, res: Response) => {
+		const em = RequestContext.getEntityManager()!;
+
+		const { edificioId } = req.params;
+
+		const { error, value } = await idEdificioParamSchema.validate({ edificioId });
+		if (error) return handleValidationErrors(res, error);
+
+		try {
+			const edificio = await em.findOne(
+				Edificio,
+				{ id: edificioId },
+				{ filters: { softDelete: false } }
+			);
+
+			if (edificio === null) {
+				return sendResponse({ res: res, error: 'Edificio inexistente', status: 404 });
+			}
+
+			const empleadosByDependencia = await em.find(
+				Empleado,
+				{
+					dependencia: {
+						edificio: edificio,
+					},
+				},
+				{
+					fields: [
+						'nombre',
+						'apellido',
+						'dni',
+						'legajo',
+						'created_at',
+						'deleted_at',
+						'dependencia.nombre',
+					],
+					filters: { softDelete: false },
+				}
+			);
+
+			return sendResponse({ res: res, data: empleadosByDependencia });
 		} catch (error) {
 			return sendResponse({
 				res: res,

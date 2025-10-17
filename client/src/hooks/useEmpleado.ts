@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router';
 import {
 	GET_DEPENDENCIA_BY_ID_QUERY_KEY,
 	GET_EMPLEADO_BY_ID_QUERY_KEY,
+	GET_EMPLEADOS_BY_DEPENDENCIA_QUERY_KEY,
+	GET_EMPLEADOS_BY_EDIFICIO_QUERY_KEY,
 	GET_EMPLEADOS_QUERY_KEY,
 } from '../utils/consts';
 import type { ApiResponse } from '../interfaces/api-response';
@@ -49,6 +51,18 @@ const empleadoApi = {
 		return await axiosInstance.patch<ApiResponse<EmpleadoListDTO | null>>(
 			`/empleados/${id}/toggle`
 		);
+	},
+	getByDependencia: async (id: number) => {
+		const response = await axiosInstance.get<ApiResponse<EmpleadoListDTO[] | []>>(
+			`/empleados/por_dependencia/${id}`
+		);
+		return response.data.data ?? [];
+	},
+	getByEdificio: async (id: number) => {
+		const response = await axiosInstance.get<ApiResponse<EmpleadoListDTO[] | []>>(
+			`/empleados/por_edificio/${id}`
+		);
+		return response.data.data ?? [];
 	},
 };
 
@@ -210,6 +224,28 @@ export const useEmpleado = () => {
 		});
 	};
 
+	const useGetEmpleadosByDependenciaQuery = (id: string) => {
+		return useQuery<EmpleadoListDTO[] | [], AxiosError>({
+			queryKey: [GET_EMPLEADOS_BY_DEPENDENCIA_QUERY_KEY, id],
+			queryFn: ({ queryKey }) => {
+				const [, dependenciaId] = queryKey;
+				return empleadoApi.getByDependencia(dependenciaId as number);
+			},
+			enabled: !!id,
+		});
+	};
+
+	const useGetEmpleadosByEdificioQuery = (id: string) => {
+		return useQuery<EmpleadoListDTO[] | [], AxiosError>({
+			queryKey: [GET_EMPLEADOS_BY_EDIFICIO_QUERY_KEY, id],
+			queryFn: ({ queryKey }) => {
+				const [, edificioId] = queryKey;
+				return empleadoApi.getByEdificio(edificioId as number);
+			},
+			enabled: !!id,
+		});
+	};
+
 	return {
 		useGetEmpleadosQuery,
 		useGetEmpleadoByIdQuery,
@@ -217,5 +253,7 @@ export const useEmpleado = () => {
 		useUpdateEmpleadoMutation,
 		useAsociarDependenciaMutation,
 		useToggleAltaBajaEmpleado,
+		useGetEmpleadosByDependenciaQuery,
+		useGetEmpleadosByEdificioQuery,
 	};
 };

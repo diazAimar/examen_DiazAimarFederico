@@ -6,6 +6,7 @@ import { ModalsProvider } from '@mantine/modals';
 import { DependenciasPage } from '../features/dependencias/pages/DependenciasPage/DependenciasPage';
 import { EdificiosPage } from '../features/edificios/pages/EdificiosPage/EdificiosPage';
 import { HistorialTrasladosPage } from '../features/historial-traslados/pages/HistorialTrasladosPage/HistorialTrasladosPage';
+import { ListadoPorDependenciaYEdificio } from '../features/empleado/pages/ListadoPorDependenciaYEdificio/ListadoPorDependenciaYEdificio';
 
 const AppRouter = () => {
 	return (
@@ -17,7 +18,7 @@ const AppRouter = () => {
 						<Route path='/empleados' element={<EmpleadosPage />} />
 						<Route path='/dependencias' element={<DependenciasPage />} />
 						<Route path='/edificios' element={<EdificiosPage />} />
-						<Route path='/lista-de-empleados' element={'lista-de-empleados'} />
+						<Route path='/lista-de-empleados' element={<ListadoPorDependenciaYEdificio />} />
 						<Route path='/historial-de-traslados' element={<HistorialTrasladosPage />} />
 					</Route>
 				</Routes>
