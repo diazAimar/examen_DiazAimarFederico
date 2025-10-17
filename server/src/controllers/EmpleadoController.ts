@@ -143,7 +143,7 @@ export class EmpleadoController {
 			const dependencia = await em.findOne(Dependencia, { id: value.dependencia_id });
 
 			if (value.dependencia_id && dependencia === null) {
-				return sendResponse({ res: res, error: 'No existe la dependencia seleccionada' });
+				return sendResponse({ res: res, error: 'No existe la dependencia seleccionada', status: 404 });
 			}
 
 			const empleadoNuevo = await em.create(Empleado, { ...value, dependencia: dependencia });
@@ -469,7 +469,7 @@ export class EmpleadoController {
 		} catch (error) {
 			return sendResponse({
 				res: res,
-				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				error: `Ocurrió un error inesperado al asociar la dependencia al empleado. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
 		}
@@ -517,7 +517,7 @@ export class EmpleadoController {
 		} catch (error) {
 			return sendResponse({
 				res: res,
-				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				error: `Ocurrió un error inesperado al obtener los empleados por dependencia. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
 		}
@@ -567,7 +567,7 @@ export class EmpleadoController {
 		} catch (error) {
 			return sendResponse({
 				res: res,
-				error: `Ocurrió un error inesperado al asociar la dependencia al edificio. Por favor, intente nuevamente. Error: ${error}`,
+				error: `Ocurrió un error inesperado al obtener los empleados por edificio. Por favor, intente nuevamente. Error: ${error}`,
 				status: 500,
 			});
 		}

@@ -184,7 +184,7 @@ export class DependenciaController {
 			const dependencia = await em.findOne(
 				Dependencia,
 				{ id: value.id },
-				{ populate: ['edificio', 'empleados', 'trasladosEntrantes', 'trasladosSalientes'] }
+				{ populate: ['edificio', 'empleados'] }
 			);
 
 			if (dependencia === null) {
