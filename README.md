@@ -1,3 +1,6 @@
+> [!NOTE]
+> En esta rama se incorporó un sistema de autenticación de usuarios utilizando cookie-sessions de Express. Esto permite desplegar el proyecto en un VPS con endpoints protegidos mediante un middleware de autenticación.
+
 # Examen Poder Judicial - Diaz Aimar Federico
 
 Proyecto para el exámen del Poder Judicial desarrollado con React TS, NodeJS (Express) y SQLite
