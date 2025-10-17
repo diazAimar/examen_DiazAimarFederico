@@ -55,8 +55,10 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 		columnHelper.accessor('numero_de_oficina', {
 			header: 'Número de oficina',
 		}),
-		columnHelper.accessor('edificio.nombre', {
+		columnHelper.accessor((row) => row.edificio?.nombre, {
+			id: 'edificio',
 			header: 'Edificio',
+			cell: (info) => info.getValue() ?? '',
 		}),
 		columnHelper.accessor('created_at', {
 			header: 'Alta',
