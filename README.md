@@ -30,3 +30,25 @@ Proyecto para el exámen del Poder Judicial desarrollado con React TS, NodeJS (E
 - Instalar las dependencias necesarias con el comando `npm install`
 - Por ultimo, ejecutar el comando `npm run dev` para inicializar el proyecto.
 - Ingresar al proyecto: http://localhost:5173
+
+### Colección de POSTMAN
+
+- Se agregó al repositorio la colección de POSTMAN para testear la API. Para utilizarse, se deberá crear una variable de entorno dentro de POSTMAN llamada "backend_url" con valor "http://localhost:8000/"
+
+### Documentación
+
+- Se agregó al repositorio la documentación de los endpoints
+
+### Tecnologías principales utilizadas 
+
+#### Cliente 
+
+- [Mantine](https://mantine.dev/) como librería de componentes
+- [react-hook-form](https://react-hook-form.com/) para el estado de los formularios, con [joi](https://joi.dev/) para la validación de los mismos
+- [@tanstack/react-query](https://tanstack.com/query/latest) para el manejo global de estados asíncronos y [@tanstack/react-table](https://tanstack.com/table/latest) para el diseño de tablas
+
+#### Servidor
+
+- [joi](https://joi.dev/) para la validación del body de las peticiones
+- [MikroORM](https://mikro-orm.io/) para la creación de los modelos, migraciones, consultas, etc.
+- [cookie-session](https://expressjs.com/en/resources/middleware/cookie-session.html) de express js, para agregar autenticación al deploy (disponible en la rama `deploy`)

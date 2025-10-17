@@ -1,0 +1,511 @@
+{
+	"info": {
+		"_postman_id": "c5b521a7-f21a-4a54-b37c-cde5e0b11d41",
+		"name": "examen_DiazAimarFederico",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "31019947"
+	},
+	"item": [
+		{
+			"name": "empleados",
+			"item": [
+				{
+					"name": "/",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/empleados/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{backend_url}}api/empleados/10/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"10",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/por_dependencia/:idDependencia",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/empleados/por_dependencia/1",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"por_dependencia",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/por_edificio/:idEdificio",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/empleados/por_edificio/1",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"por_edificio",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"dni\": \"41029045\",\r\n    \"nombre\": \"Fed2erico\",\r\n    \"apellido\": \"D2iaz Aimar\",\r\n    \"legajo\": \"22512\",\r\n    \"dependencia_id\": \"1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/empleados/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"dni\": \"111112\",\r\n    \"nombre\": \"Federico\",\r\n    \"apellido\": \"Diaz Aimar\",\r\n    \"legajo\": \"15222\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/empleados/3",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"3"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id/asociar_dependencia",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"dependencia_id\": 1\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/empleados/3/asociar_dependencia",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"3",
+								"asociar_dependencia"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id/toggle (alta/baja)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/empleados/4/toggle",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"empleados",
+								"4",
+								"toggle"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "dependencias",
+			"item": [
+				{
+					"name": "/",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/11",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								"11"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nombre\": \"Nombre de dependencia.\",\r\n    \"numero_de_oficina\": 11122,\r\n    \"edificio_id\": 1\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nombre\": \"Computación\",\r\n    \"numero_de_oficina\": 412\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/1",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id/toggle (alta/baja)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/2/toggle",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								"2",
+								"toggle"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id/asociar_edificio",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"edificio_id\": 4\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/dependencias/7/asociar_edificio",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"dependencias",
+								"7",
+								"asociar_edificio"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "edificios",
+			"item": [
+				{
+					"name": "/",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/edificios/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"edificios",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/edificios/1",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"edificios",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nombre\": \"Edificio de Contaduria 3\",\r\n    \"calle\": \"Leloir\",\r\n    \"numero\": 2241,\r\n    \"piso\": \"2C\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/edificios/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"edificios",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"nombre\": \"Edificio de Informática\",\r\n    \"calle\": \"General Roca\",\r\n    \"numero\": 1213,\r\n    \"piso\": \"4C\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/edificios/3",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"edificios",
+								"3"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/:id/toggle (alta/baja)",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": \"4\",\r\n    \"dni\": \"111112\",\r\n    \"nombre\": \"Fede\",\r\n    // \"apellido\": \"Diaz Aimar\",\r\n    \"legajo\": \"2222\"\r\n    // \"dependencia_id\": \"2\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{backend_url}}api/edificios/2/toggle",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"edificios",
+								"2",
+								"toggle"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "historial-traslados",
+			"item": [
+				{
+					"name": "/",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{backend_url}}api/historial_traslados/",
+							"host": [
+								"{{backend_url}}api"
+							],
+							"path": [
+								"historial_traslados",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
