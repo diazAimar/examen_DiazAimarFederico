@@ -107,7 +107,11 @@ export const FormCreateEmpleado = () => {
 									<Select
 										maxDropdownHeight={380}
 										label='Dependencia'
-										data={dependencias.map((d) => d.nombre)}
+										data={dependencias.map((d) => ({
+											value: d.nombre,
+											label: d.nombre,
+											disabled: !!d.deleted_at,
+										}))}
 										onChange={(value) => {
 											const dependencia = dependencias.find((d) => d.nombre === value);
 											if (dependencia) {
@@ -121,6 +125,9 @@ export const FormCreateEmpleado = () => {
 									/>
 								)}
 							/>
+							<Text c='dimmed' size='sm'>
+								Dependencias dadas de baja no podrán ser seleccionados
+							</Text>
 						</Stack>
 					) : (
 						'No hay dependencias para asignar'

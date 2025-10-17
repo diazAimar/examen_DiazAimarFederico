@@ -1,5 +1,5 @@
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Button, Fieldset, Loader, NumberInput, Select, Stack, TextInput } from '@mantine/core';
+import { Button, Fieldset, Loader, NumberInput, Select, Stack, Text, TextInput } from '@mantine/core';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { handleValidationErrors } from '../../../../utils/handleValidationErrors';
 import type { AxiosError } from 'axios';
@@ -63,7 +63,6 @@ export const FormCreateDependencia = () => {
 							/>
 						)}
 					/>
-
 					{isFetching ? (
 						<Loader />
 					) : edificios && edificios.length > 0 ? (
@@ -75,9 +74,13 @@ export const FormCreateDependencia = () => {
 									<Select
 										maxDropdownHeight={380}
 										label='Edificio'
-										data={edificios.map((d) => d.nombre)}
+										data={edificios.map((e) => ({
+											value: e.nombre,
+											label: e.nombre,
+											disabled: !!e.deleted_at,
+										}))}
 										onChange={(value) => {
-											const edificio = edificios.find((d) => d.nombre === value);
+											const edificio = edificios.find((e) => e.nombre === value);
 											if (edificio) {
 												setValue('edificio_id', edificio.id);
 											} else {
@@ -92,7 +95,10 @@ export const FormCreateDependencia = () => {
 						</Stack>
 					) : (
 						'No hay edificios para asignar'
-					)}
+					)}{' '}
+					<Text c='dimmed' size='sm'>
+						Edificios dados de baja no podrán ser seleccionados
+					</Text>
 				</Stack>
 				<Button type='submit' fullWidth mt='sm'>
 					{isPending ? (
