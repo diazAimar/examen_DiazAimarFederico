@@ -1,4 +1,4 @@
-import { Button, Center, Loader, Stack, Title } from '@mantine/core';
+import { Button, Center, Divider, Loader, Stack, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { UserPlusIcon } from '@phosphor-icons/react';
 import { useEmpleado } from '../../../../hooks/useEmpleado';
@@ -47,6 +47,7 @@ export const EmpleadosPage = () => {
 					<EmpleadosActivosTable records={empleadosActivos} />
 				</div>
 			</Stack>
+			<Divider my='md' style={{ width: '100%' }} />
 			<Stack gap={8} w={'100%'}>
 				<Title order={4}>Empleados Dados de Baja</Title>
 				<div style={{ width: '100%' }}>
