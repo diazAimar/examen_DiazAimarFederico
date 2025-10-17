@@ -1,5 +1,14 @@
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Button, Fieldset, Loader, NumberInput, Select, Stack, Text, TextInput } from '@mantine/core';
+import {
+	Button,
+	Fieldset,
+	Loader,
+	NumberInput,
+	Select,
+	Stack,
+	Text,
+	TextInput,
+} from '@mantine/core';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { handleValidationErrors } from '../../../../utils/handleValidationErrors';
 import type { AxiosError } from 'axios';
@@ -26,6 +35,11 @@ export const FormCreateDependencia = () => {
 		formState: { errors },
 	} = useForm<ICreateDependenciaSchema>({
 		resolver: joiResolver(createDependenciaSchema),
+		defaultValues: {
+			nombre: '',
+			numero_de_oficina: undefined,
+			edificio_id: undefined,
+		},
 	});
 
 	const onSubmit: SubmitHandler<ICreateDependenciaSchema> = async (data) => {

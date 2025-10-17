@@ -35,6 +35,13 @@ export const FormCreateEmpleado = () => {
 		formState: { errors },
 	} = useForm<ICreateEmpleadoSchema>({
 		resolver: joiResolver(createEmpleadoSchema),
+		defaultValues: {
+			nombre: '',
+			apellido: '',
+			dni: undefined,
+			legajo: undefined,
+			dependencia_id: undefined,
+		},
 	});
 
 	const onSubmit: SubmitHandler<ICreateEmpleadoSchema> = async (data) => {

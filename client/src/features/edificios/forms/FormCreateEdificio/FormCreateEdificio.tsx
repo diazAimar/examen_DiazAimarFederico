@@ -21,6 +21,12 @@ export const FormCreateEdificio = () => {
 		formState: { errors },
 	} = useForm<ICreateEdificioSchema>({
 		resolver: joiResolver(createEdificioSchema),
+		defaultValues: {
+			nombre: '',
+			calle: '',
+			numero: undefined,
+			piso: '',
+		},
 	});
 
 	const onSubmit: SubmitHandler<ICreateEdificioSchema> = async (data) => {
