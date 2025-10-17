@@ -1,19 +1,6 @@
-import {
-	ActionIcon,
-	Box,
-	Button,
-	Center,
-	Collapse,
-	Divider,
-	Flex,
-	Loader,
-	Space,
-	Stack,
-	Text,
-} from '@mantine/core';
+import { ActionIcon, Box, Center, Collapse, Divider, Loader, Stack, Text } from '@mantine/core';
 import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { useDisclosure } from '@mantine/hooks';
-import { DataTable } from 'mantine-datatable';
 import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get-dependencias';
 import { useDependencia } from '../../../../hooks/useDependencias';
 import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';

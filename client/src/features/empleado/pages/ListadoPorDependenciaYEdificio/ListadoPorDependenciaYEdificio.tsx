@@ -3,9 +3,6 @@ import { useDependencia } from '../../../../hooks/useDependencias';
 import { useEdificio } from '../../../../hooks/useEdificio';
 import { useEmpleado } from '../../../../hooks/useEmpleado';
 import { useState } from 'react';
-import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
-import { createColumnHelper } from '@tanstack/react-table';
-import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { EmpleadosByDependenciaTable } from '../../components/EmpleadosByDependenciaTable/EmpleadosByDependenciaTable';
 import { EmpleadosByEdificioTable } from '../../components/EmpleadosByEdificioTable/EmpleadosByEdificioTable';
 

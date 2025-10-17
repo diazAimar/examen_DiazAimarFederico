@@ -57,7 +57,7 @@ export const FormCreateEdificio = () => {
 						control={control}
 						render={({ field }) => (
 							<NumberInput
-								min={1}
+								allowNegative={false}
 								hideControls
 								label='Número'
 								{...field}

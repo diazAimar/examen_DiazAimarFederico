@@ -9,7 +9,7 @@ export const handleValidationErrors = <T extends FieldValues>(
 	const axiosError = error;
 	const errorData = axiosError.response?.data;
 	if (axiosError.response?.status === 422 && errorData?.validationErrors) {
-		Object.entries(errorData.validationErrors).forEach(([fieldName, message]) => {
+		Object.entries(errorData.validationErrors).forEach(([, message]) => {
 			if (message) {
 				setError(message.key as Path<T>, {
 					type: 'server',

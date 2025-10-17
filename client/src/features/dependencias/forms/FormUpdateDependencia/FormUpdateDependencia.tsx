@@ -1,11 +1,10 @@
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Button, Fieldset, Loader, NumberInput, Select, Stack, TextInput } from '@mantine/core';
+import { Button, Fieldset, Loader, NumberInput, Stack, TextInput } from '@mantine/core';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { handleValidationErrors } from '../../../../utils/handleValidationErrors';
 import type { AxiosError } from 'axios';
 import type { ApiResponse } from '../../../../interfaces/api-response';
 import { useDependencia } from '../../../../hooks/useDependencias';
-import { useEdificio } from '../../../../hooks/useEdificio';
 import {
 	updateDependenciaSchema,
 	type IUpdateDependenciaSchema,
@@ -62,7 +61,7 @@ export const FormUpdateDependencia = ({ dependencia }: ModalFormUpdateDependenci
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={1}
+								allowNegative={false}
 								label='Número de Oficina'
 								{...field}
 								error={errors.numero_de_oficina?.message}

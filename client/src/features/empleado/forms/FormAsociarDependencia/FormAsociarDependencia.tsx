@@ -1,5 +1,5 @@
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Alert, Button, Fieldset, Flex, Loader, Select, Stack, Text } from '@mantine/core';
+import { Alert, Button, Fieldset, Loader, Select, Stack, Text } from '@mantine/core';
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form';
 import { handleValidationErrors } from '../../../../utils/handleValidationErrors';
 

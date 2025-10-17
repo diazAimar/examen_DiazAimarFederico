@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
-import { useNavigate } from 'react-router';
 import { GET_EDIFICIO_BY_ID_QUERY_KEY, GET_EDIFICIOS_QUERY_KEY } from '../utils/consts';
 import type { ApiResponse } from '../interfaces/api-response';
 import type { AxiosError } from 'axios';
@@ -42,7 +41,6 @@ const edificioApi = {
 
 export const useEdificio = () => {
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 
 	const useGetEdificios = () => {
 		return useQuery<EdificioListDTO[] | [], AxiosError>({

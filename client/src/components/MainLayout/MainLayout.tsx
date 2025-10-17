@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import React from 'react';
+import { Link, Outlet, useLocation } from 'react-router';
 import classes from './MainLayout.module.css';
 import {
 	ArchiveIcon,

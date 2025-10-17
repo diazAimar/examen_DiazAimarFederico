@@ -70,7 +70,7 @@ export const FormUpdateEdificio = ({ edificio }: ModalFormUpdateEdificioProps) =
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={1}
+								allowNegative={false}
 								label='Número'
 								{...field}
 								error={errors.numero?.message}

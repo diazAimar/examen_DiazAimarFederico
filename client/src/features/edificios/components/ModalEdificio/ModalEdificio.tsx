@@ -1,7 +1,6 @@
-import { Box, Center, Divider, List, Loader, Stack, Text } from '@mantine/core';
+import { Box, Center, Divider, Loader, Stack, Text } from '@mantine/core';
 import type { EdificioListDTO } from '../../../../interfaces/edificios/get-edificios';
 import { useEdificio } from '../../../../hooks/useEdificio';
-import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
 import type { DependenciaDTO } from '../../../../interfaces/dependencias/dependencia';
 import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';
 import { createColumnHelper } from '@tanstack/react-table';

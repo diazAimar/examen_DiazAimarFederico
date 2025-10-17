@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
-import { useNavigate } from 'react-router';
 import {
 	GET_EMPLEADO_BY_ID_QUERY_KEY,
 	GET_EMPLEADOS_BY_DEPENDENCIA_QUERY_KEY,
@@ -67,7 +66,6 @@ const empleadoApi = {
 
 export const useEmpleado = () => {
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 
 	const useGetEmpleadosQuery = () => {
 		return useQuery<EmpleadoListDTO[] | [], AxiosError>({

@@ -1,10 +1,7 @@
 import { Button, Center, Divider, Loader, Stack, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { UserPlusIcon } from '@phosphor-icons/react';
-import { useEmpleado } from '../../../../hooks/useEmpleado';
 import { useDependencia } from '../../../../hooks/useDependencias';
-import { EmpleadosActivosTable } from '../../../empleado/components/EmpleadosActivosTable/EmpleadosActivosTable';
-import { EmpleadosBajaTable } from '../../../empleado/components/EmpleadosBajaTable/EmpleadosBajaTable';
 import { DependenciasActivasTable } from '../../components/DependenciasActivasTable/DependenciasActivasTable';
 import { FormCreateDependencia } from '../../forms/FormCreateDependencia/FormCreateDependencia';
 import { DependenciasBajaTable } from '../../components/DependenciasBajaTable/DependenciasBajaTable';

@@ -69,8 +69,7 @@ export const FormUpdateEmpleado = ({ empleado }: ModalFormUpdateEmpleadoProps) =
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={100000}
-								max={99999999}
+								allowNegative={false}
 								label='DNI'
 								{...field}
 								error={errors.dni?.message}
@@ -83,8 +82,7 @@ export const FormUpdateEmpleado = ({ empleado }: ModalFormUpdateEmpleadoProps) =
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={1}
-								max={99999}
+								allowNegative={false}
 								label='Legajo'
 								{...field}
 								error={errors.legajo?.message}

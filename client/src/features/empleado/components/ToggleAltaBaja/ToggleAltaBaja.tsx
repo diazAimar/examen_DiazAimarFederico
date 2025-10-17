@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Flex, Loader, Stack } from '@mantine/core';
+import { Alert, Button, Flex, Loader, Stack } from '@mantine/core';
 import type { EmpleadoListDTO } from '../../../../interfaces/empleados/get-empleados';
 import { WarningIcon } from '@phosphor-icons/react';
 import { modals } from '@mantine/modals';
@@ -23,7 +23,11 @@ export const ToggleAltaBaja = ({ empleado }: ModalFormUpdateEmpleadoProps) => {
 				<Button variant='default' onClick={() => modals.close('dar-de-baja-empleado')}>
 					Cancelar
 				</Button>
-				<Button color={empleadoActivo ? 'red' : 'gray'} onClick={() => mutateAsync(empleado.id)} disabled={isPending || isSuccess}>
+				<Button
+					color={empleadoActivo ? 'red' : 'gray'}
+					onClick={() => mutateAsync(empleado.id)}
+					disabled={isPending || isSuccess}
+				>
 					{isPending ? (
 						<>
 							<Loader color='white' size={25} mr={8} />

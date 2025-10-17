@@ -56,7 +56,7 @@ export const FormCreateDependencia = () => {
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={1}
+								allowNegative={false}
 								label='Número de Oficina'
 								{...field}
 								error={errors.numero_de_oficina?.message}

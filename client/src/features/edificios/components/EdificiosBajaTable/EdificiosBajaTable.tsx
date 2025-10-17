@@ -1,15 +1,7 @@
-import { DataTable } from 'mantine-datatable';
 import { ActionIcon, Flex, Tooltip } from '@mantine/core';
-import {
-	ArrowCounterClockwiseIcon,
-	EyeIcon,
-	PencilIcon,
-	SwapIcon,
-	TrashIcon,
-} from '@phosphor-icons/react';
+import { EyeIcon, TrashIcon } from '@phosphor-icons/react';
 import { modals } from '@mantine/modals';
 import type { EdificioListDTO } from '../../../../interfaces/edificios/get-edificios';
-import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
 import { ModalEdificio } from '../ModalEdificio/ModalEdificio';
 import { ToggleAltaBajaEdificio } from '../ToggleAltaBajaEdificio/ToggleAltaBajaEdificio';
 import { TanstackDataTable } from '../../../../components/TanstackDataTable/TanstackDataTable';

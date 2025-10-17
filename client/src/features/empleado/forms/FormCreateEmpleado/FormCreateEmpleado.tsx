@@ -1,7 +1,5 @@
 import { joiResolver } from '@hookform/resolvers/joi';
 import {
-	ActionIcon,
-	Autocomplete,
 	Button,
 	Fieldset,
 	Loader,
@@ -74,8 +72,7 @@ export const FormCreateEmpleado = () => {
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={100000}
-								max={99999999}
+								allowNegative={false}
 								label='DNI'
 								{...field}
 								error={errors.dni?.message}
@@ -88,8 +85,7 @@ export const FormCreateEmpleado = () => {
 						render={({ field }) => (
 							<NumberInput
 								hideControls
-								min={1}
-								max={99999}
+								allowNegative={false}
 								label='Legajo'
 								{...field}
 								error={errors.legajo?.message}

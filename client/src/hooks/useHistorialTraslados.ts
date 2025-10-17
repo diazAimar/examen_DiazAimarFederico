@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
-import { GET_EMPLEADOS_QUERY_KEY, GET_HISTORIAL_TRASLADOS_QUERY_KEY } from '../utils/consts';
+import { GET_HISTORIAL_TRASLADOS_QUERY_KEY } from '../utils/consts';
 import type { AxiosError } from 'axios';
 import type { ApiResponse } from '../interfaces/api-response';
 

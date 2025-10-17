@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { axiosInstance } from '../lib/axios';
-import { useNavigate } from 'react-router';
 import { GET_DEPENDENCIA_BY_ID_QUERY_KEY, GET_DEPENDENCIAS_QUERY_KEY } from '../utils/consts';
 import type { ApiResponse } from '../interfaces/api-response';
 import type { AxiosError } from 'axios';
@@ -54,7 +53,6 @@ const dependenciaApi = {
 
 export const useDependencia = () => {
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 
 	const useGetDependencias = () => {
 		return useQuery<DependenciaListDTO[] | [], AxiosError>({

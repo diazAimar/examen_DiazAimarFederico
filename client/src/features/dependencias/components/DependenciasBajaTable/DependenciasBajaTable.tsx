@@ -1,12 +1,5 @@
-import { DataTable } from 'mantine-datatable';
 import { ActionIcon, Flex, Tooltip } from '@mantine/core';
-import {
-	ArrowCounterClockwiseIcon,
-	EyeIcon,
-	PencilIcon,
-	SwapIcon,
-	TrashIcon,
-} from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, EyeIcon } from '@phosphor-icons/react';
 import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get-dependencias';
 import { modals } from '@mantine/modals';
 import { ModalDependencia } from '../ModalDependencia/ModalDependencia';

@@ -3,9 +3,6 @@ import { EyeIcon, PencilIcon, SwapIcon, TrashIcon } from '@phosphor-icons/react'
 import type { DependenciaListDTO } from '../../../../interfaces/dependencias/get-dependencias';
 import { modals } from '@mantine/modals';
 import { ModalDependencia } from '../ModalDependencia/ModalDependencia';
-import { CustomDataTable } from '../../../../components/CustomDataTable/CustomDataTable';
-import { useMemo, useState } from 'react';
-import { CustomFilterInput } from '../../../../components/CustomFilterInput/CustomFilterInput';
 import { FormUpdateDependencia } from '../../forms/FormUpdateDependencia/FormUpdateDependencia';
 import { FormAsociarEdificio } from '../../forms/FormAsociarEdificio/FormAsociarEdificio';
 import { ToggleAltaBaja } from '../ToggleAltaBajaDependencia/ToggleAltaBajaDependencia';
@@ -17,8 +14,6 @@ interface DependenciaTableProps {
 }
 
 export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => {
-	const [finalDependenciaQuery, setFinalDependenciasQuery] = useState<string>('');
-
 	const openDependenciaModal = (dependencia: DependenciaListDTO) =>
 		modals.open({
 			title: `Información de ${dependencia.nombre}`,
@@ -47,15 +42,6 @@ export const DependenciasActivasTable = ({ records }: DependenciaTableProps) => 
 			closeOnClickOutside: false,
 			children: <ToggleAltaBaja dependencia={dependencia} />,
 		});
-
-	const filteredRecords = useMemo(() => {
-		if (!finalDependenciaQuery) {
-			return records;
-		}
-
-		const query = finalDependenciaQuery.trim().toLowerCase();
-		return records.filter(({ nombre }) => nombre.toLowerCase().includes(query));
-	}, [records, finalDependenciaQuery]);
 
 	const columnHelper = createColumnHelper<DependenciaListDTO>();
 
